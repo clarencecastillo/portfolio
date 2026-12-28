@@ -1,0 +1,20 @@
+# Portfolio
+
+One static page for `clarencecastillo.me`. No build step, no scripts, no tracking, no requests to other sites.
+
+- `docs/`: everything that gets published. `index.html` holds the text, `styles.css` the look.
+- Hosting: GitHub Pages, from the `docs/` folder of `main`. It sends no headers of ours, so each page carries its content
+  security policy in a meta tag. Addresses are relative; only `404.html`, which is served at any depth, needs the domain.
+- `docs/fonts/figtree.woff2`: Figtree, cut down to Latin letters, weights 300 to 900
+  (SIL Open Font License, `docs/fonts/OFL.txt`).
+- `docs/llms.txt`: the full work history in plain text for AI agents. `index.html` also carries them as JSON-LD. Change all
+  three together.
+- `data/activity.json`: the days behind the two activity grids; exact daily figures, so it stays out of git. `scripts/activity.py` writes them into `index.html` and
+  `llms.txt`; `scripts/activity.py --check` fails when they differ.
+- `scripts/check.py`: run it before each commit. `scripts/check.py --release` also refuses placeholder text.
+- Printing the page (or saving it as PDF) gives a one-page resume, without the grids: the `@media print` part of `styles.css`.
+  `scripts/print_check.py` fails when it no longer fits one A4 or Letter page; run it after each text change (needs Playwright).
+
+See it locally: `python3 -m http.server -d docs 8000`, then open http://localhost:8000.
+
+Mark text that isn't final with a `data-draft` attribute; `scripts/check.py --release` refuses it.

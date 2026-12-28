@@ -1,0 +1,72 @@
+# Clarence Castillo
+
+> Senior software engineer in Singapore, specialising in site reliability engineering (SRE) for big data systems. Builds tools and AI workflows that solve problems for good. Runs a homelab where AI agents do much of the day-to-day work, and builds the tools that keep a person in charge of them.
+
+- Current role: Senior Software Engineer, SRE Big Data, at TikTok, since October 2021
+- Availability: open to work in Singapore; no visa sponsorship or relocation needed
+- Activity: 2,545 GitHub contributions in the last year, and 842 million AI tokens since 23 September 2026, much of it by AI agents (to 27 December 2026)
+- Results: 40% fewer monthly on-call cases and 80% less manual terminal work at TikTok
+
+## Skills
+
+- Observability: telemetry and data pipelines that capture service metrics for offline analysis
+- Software development: command-line tools and APIs, for SRE applications and for AI agents, that reduce toil and support compliance
+- Workflow design: workflows that streamline standard operations
+- Reliability: SLIs and SLOs, on-call, observability, Grafana, Prometheus, OpenTSDB
+- Data: Apache Flink, Elasticsearch, MongoDB, Kafka, Redis, Hive, Spark SQL
+- Languages: Python, Java, Go
+- AI: AI agents, agent workflows, human approval of agent actions
+
+## Experience
+
+### TikTok, Senior Software Engineer, SRE Big Data (October 2021 to present)
+
+- Cut monthly on-call cases by 40% with Spring Boot tools that detect and resolve problems in Flink clusters, such as back-pressure, lag and data skew.
+- Cut manual terminal work by 80% with a Python command-line tool for SRE operations (Celery and Redis), later moved to functions as a service on a low-code platform.
+- Builds a new tool one day and shares it with the team the next, on an in-house platform that needs no front-end work. Quoted on this in [ByteDance's post about the Data Infrastructure SRE team](https://www.linkedin.com/feed/update/urn:li:activity:7406876108048068609/).
+- Supports core big data infrastructure: Apache Flink, Elasticsearch and MongoDB. On call for Flink and Elasticsearch.
+- Set up service level indicators and objectives with OpenTSDB and Grafana: lag recovery, end-to-end latency, uptime and task start-up time.
+- Built an offline data warehouse that syncs configuration data to Hive.
+- Supported data centre construction, large-scale data migration and disaster recovery drills.
+
+### J.P. Morgan Chase & Co., Software Engineer (September 2020 to September 2021)
+
+- Built a real-time pipeline that aggregates transaction events, with Apache Flink on Kubernetes.
+- Wrote a custom Flink file system plugin for sign-in to internal S3 storage.
+- Built observability tools with Prometheus and Grafana on Kubernetes.
+- Built a tokenisation service on AWS with Lambda and ElastiCache (Redis), deployed with Terraform.
+- Reduced the cost of AWS and Kubernetes resources.
+
+### Earlier
+
+- CALM Investing, freelance full-stack developer (July to September 2020): a stock valuation tool with Flask, Angular, Ionic and Google Cloud.
+- Tertiary Courses, software development trainer (January 2019 to August 2020): Git, Python, Node.js, Express and the MEAN stack.
+- Affable, full-stack software engineer intern (May to August 2018): Angular, Node.js, Neo4j, Redis, Stripe and Auth0.
+- Ninja Van, software engineer intern (June to August 2017): duplicate-order detection with Cassandra and Spark, monitoring with Prometheus and Grafana, and a move from AWS to Google Cloud on Kubernetes.
+
+## Projects
+
+- Control: a web app where AI agents ask their owner for decisions and report what they did. Open source release to come.
+- AI and homelab tour: an interactive site that shows how the agents and the homelab fit together. In the works.
+- [Power Thesaurus for Alfred](https://github.com/clarencecastillo/alfred-powerthesaurus): synonyms and antonyms inside Alfred, the Mac launcher. Python, over 100 stars on GitHub. Released in 2017, retired in 2026.
+
+## Education
+
+- Nanyang Technological University (2016 to 2020): double bachelor's degree in computer science and business, specialising in data analytics, highest distinction.
+- Republic Polytechnic (2014 to 2016): diploma in information technology, specialising in IT security, GPA 4.0, IMDA Gold Medal.
+- NTU Open Source Society: Tech Director 2017 to 2018, Vice President (Tech) 2018 to 2019.
+
+## Credentials
+
+- [Oracle Certified Associate, Java SE 7 Programmer](https://www.credly.com/badges/4a22c1e6-7f23-4934-90f0-939c68b96b83/public_url) (2015)
+
+## Publications
+
+- [Resistance maintained in digital organisms despite guanine/cytosine-based fitness cost and extended de-selection: implications to microbial antibiotics resistance](https://medcraveonline.com/MOJPB/resistance-maintained-in-digital-organisms-despite-guaninecytosine-based-fitness-cost-and-extended-de-selection-implications-to-microbial-antibiotics-resistance.html). Clarence FG Castillo, Zhu En Chay and Maurice HT Ling. MOJ Proteomics & Bioinformatics, 2015, 2(2):36-42. DOI 10.15406/mojpb.2015.02.00039
+- [Resistant traits in digital organisms do not revert preselection status despite extended deselection: implications to microbial antibiotics resistance](https://onlinelibrary.wiley.com/doi/10.1155/2014/648389). Clarence FG Castillo and Maurice HT Ling. BioMed Research International, 2014. DOI 10.1155/2014/648389
+
+## Contact
+
+- Email: hello@clarencecastillo.me
+- [LinkedIn](https://sg.linkedin.com/in/clarencefgcastillo)
+- [GitHub](https://github.com/clarencecastillo)

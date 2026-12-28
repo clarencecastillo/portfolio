@@ -1,0 +1,116 @@
+/* One plain narrow column. */
+@font-face {
+  font-family: Figtree;
+  src: url("fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --page: #fff;
+  --ink: #17191c;
+  --soft: #5d636b;
+  --link: #0b57d0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121315;
+    --ink: #e9ebee;
+    --soft: #a0a6ae;
+    --link: #8ab4ff;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  padding: clamp(3rem, 9vw, 7rem) 1.5rem;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1.125rem/1.6 Figtree, system-ui, sans-serif;
+}
+
+.wrap { max-width: 38rem; margin: 0 auto; }
+
+h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; }
+h2 { margin-bottom: .5rem; font-size: 1.125rem; font-weight: 700; }
+h3 { font-size: 1.125rem; font-weight: 600; }
+ul { padding: 0; list-style: none; }
+
+a { color: var(--link); text-decoration-thickness: .08em; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: .14em; }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+
+.lead { margin-top: .25rem; color: var(--soft); font-size: 1.25rem; line-height: 1.4; }
+.row { margin-top: 3rem; }
+.bio > * + * { margin-top: .9rem; }
+strong { font-weight: 600; }
+.work { display: grid; gap: 1.25rem; }
+.work p, .agents p { color: var(--soft); }
+.jobs { display: grid; gap: 1.75rem; }
+.when { color: var(--soft); }
+.points { display: grid; gap: .4rem; margin-top: .5rem; padding-left: 1.15rem; list-style: disc; }
+.points ::marker { color: var(--soft); }
+.skills { display: grid; gap: .75rem; }
+.skills dt { font-weight: 600; }
+.skills dd { margin: 0; color: var(--soft); }
+@media (min-width: 40rem) { .skills div { display: grid; grid-template-columns: 7rem 1fr; } }
+.mail { overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: 1rem; }
+
+.open { margin-top: 1rem; }
+.next { margin-top: .75rem; }
+
+/* Activity grids: one square per day, a column per week. */
+.activity { display: grid; gap: 1.5rem; margin-top: 2rem; color: var(--soft); font-size: 1rem; }
+.activity strong { color: var(--ink); }
+.activity svg { display: block; width: 100%; }
+.activity .months { height: 1.2rem; margin-top: .3rem; overflow: visible; fill: var(--soft); font-size: .75rem; }
+@media (max-width: 30rem) { .months .alt { display: none; } }
+.grid { --l0: #ebedf0; --l1: #9be9a8; --l2: #40c463; --l3: #30a14e; --l4: #216e39; }
+.grid.tokens { --l1: #b6d0f7; --l2: #6d9ff0; --l3: #2f72dd; --l4: #0b3f9c; }
+@media (prefers-color-scheme: dark) {
+  .grid { --l0: #24272b; --l1: #0e4429; --l2: #006d32; --l3: #26a641; --l4: #39d353; }
+  .grid.tokens { --l1: #17335f; --l2: #2455a4; --l3: #4d86e0; --l4: #8ab4ff; }
+}
+.l0 { fill: var(--l0); }
+.l1 { fill: var(--l1); }
+.l2 { fill: var(--l2); }
+.l3 { fill: var(--l3); }
+.l4 { fill: var(--l4); }
+
+/* Printed or saved as PDF, the page is a one-page resume on A4 or Letter. */
+@page { margin: 10mm 13mm; }
+@media print {
+  :root { color-scheme: light; --page: #fff; --ink: #000; --soft: #444; --link: #000; }
+  body { padding: 0; font-size: 9pt; line-height: 1.35; }
+  .wrap { max-width: none; }
+  .activity, .agents { display: none; }
+  h1 { font-size: 17pt; }
+  h2 { margin-bottom: 4pt; padding-bottom: 1pt; border-bottom: .5pt solid #999; font-size: 10pt; }
+  h3 { font-size: 9pt; }
+  a { text-decoration: none; }
+  .lead { margin-top: 1pt; font-size: 10.5pt; }
+  .links { gap: 0 14pt; margin-top: 3pt; }
+  .links a[href*="linkedin.com"]::after { content: ": linkedin.com/in/clarencefgcastillo"; }
+  .links a[href*="github.com"]::after { content: ": github.com/clarencecastillo"; }
+  .open { margin-top: 2pt; }
+  .row { margin-top: 9pt; }
+  .bio > * + * { margin-top: 4pt; }
+  .work { gap: 3.5pt; }
+  .jobs { gap: 7pt; }
+  .points { gap: 2pt; margin-top: 2.5pt; padding-left: 11pt; }
+  .skills { gap: 2pt; }
+  .skills div { display: grid; grid-template-columns: 5.5rem 1fr; }
+  .next { margin-top: 3.5pt; }
+  .jobs h3, .when { display: inline; }
+  .when::before { content: " \00b7  "; }
+  .work h3, .work p { display: inline; }
+  .work h3::after { content: ":"; }
+  .work > li > a::after { content: "."; }
+  p, li { text-wrap: pretty; }
+  h2, h3 { break-after: avoid; }
+}
