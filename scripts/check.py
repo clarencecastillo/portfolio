@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Checks docs/ before a commit, and with --release before anything is published.
 
-Always: local links and files exist, nothing loads from another site, no running scripts or inline styles.
+Always: local links and files exist, nothing loads from another site, no inline scripts or styles.
+Scripts run only on the pages in SCRIPTS, as files of this site.
 --release: also refuses any placeholder or draft text. Standard library only.
 """
 import json
@@ -12,18 +13,22 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "docs"
 LOADS = {("link", "href"), ("img", "src"), ("img", "srcset"), ("source", "src"), ("source", "srcset"),
-         ("iframe", "src"), ("video", "src"), ("audio", "src"), ("object", "data"), ("embed", "src")}
+         ("iframe", "src"), ("video", "src"), ("audio", "src"), ("object", "data"), ("embed", "src"), ("script", "src")}
+SCRIPTS = {"index.html"}
+FOOTER = r"<p>Last updated \d{1,2} [A-Z][a-z]+ \d{4}\. Made with Control v\d+\.\d+\.\d+\.</p>"  # the daily job rewrites this line
 
 
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.found, self.ids, self.bad = [], set(), []
+        self.found, self.ids, self.bad, self.scripts = [], set(), [], False
 
     def handle_starttag(self, tag, attrs):
         if tag == "script" and ("type", "application/ld+json") in attrs:
             return  # data for search engines and agents; browsers don't run it
-        if tag in ("script", "style"):
+        if tag == "script" and dict(attrs).get("src"):
+            self.scripts = True
+        elif tag in ("script", "style"):
             self.bad.append(f"<{tag}> is not allowed")
         for key, value in attrs:
             if key == "style" or key.startswith("on"):
@@ -46,6 +51,8 @@ def check(site=SITE, release=False):
         text, page = f.read_text(), Page()
         page.feed(text)
         errors += [f"{f.name}: {b}" for b in page.bad]
+        if page.scripts and f.relative_to(site).as_posix() not in SCRIPTS:
+            errors.append(f"{f.name}: scripts are not allowed on this page")
         for tag, key, value in page.found:
             if re.match(r"(https?:)?//", value):
                 if (tag, key) in LOADS:
@@ -58,6 +65,8 @@ def check(site=SITE, release=False):
                     errors.append(f"{f.name}: use a relative address, the site may sit in a folder: {value}")
                 if not local(site, f, value).is_file():
                     errors.append(f"{f.name}: missing file {value}")
+        if f == site / "index.html" and len(re.findall(FOOTER, text)) != 1:
+            errors.append(f"{f.name}: the line with the last update and the Control version is missing or has another form")
         if 'http-equiv="Content-Security-Policy"' not in text:
             errors.append(f"{f.name}: no content security policy")
         for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, re.S):
