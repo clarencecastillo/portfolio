@@ -1,0 +1,347 @@
+# My homelab
+
+By Clarence Castillo, December 2026. Four servers and a NAS at home. They run my files, my films, my home and a team of AI agents.
+
+## What is on the shelf
+
+Each machine has one kind of job. Server B is small and never sleeps, so most of what the others need lives there: the databases, the home DNS, the proxy, the monitoring and Home Assistant. Proxmox splits it into several small servers, so I can restart one without touching the rest.
+
+Server A runs the AI agents and a language model of its own. Server C is the strongest and the hungriest, so it sleeps until a heavy build needs it. Server D is the spare. If Server B stops, Server D still answers DNS, and its monitor still tells me.
+
+- Gateway: Internet in, 10 Gb/s
+- Main switch: Feeds the rest, powers the Wi-Fi
+- Server B, always on: Home Assistant, databases, monitoring, small apps
+- Server A, always on: AI agents, and a model of its own
+- Server D, always on: The spare: second DNS, second monitor
+- Server C, asleep: Wakes for heavy builds, then hibernates
+- NAS, always on: Four disks, 28 TB. Files, films, photos, backups
+
+Drawn by job, not to scale.
+
+Server B is a small box, and it ran hot. The first fix worked for a week.
+
+### Problem: the fix that vanished with the power
+
+- Saw: 99 °C. I halved the processor’s power limit, from 40 to 20 watts, and it dropped to 79 °C. A week later it reached 100 °C.
+- Cause: I had set the limit by hand, and it lasts only until the next power-off.
+- Fix: A small service sets it at every start. Afterwards it read 69 °C under light load.
+
+`power-limit.service`
+```
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# 20 watts, written in microwatts
+ExecStart=/bin/sh -c 'echo 20000000 > /sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw'
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Server C has a fault I never explained. It froze every time it woke from sleep. Turning off a power-saving option changed nothing, and neither did disabling the fast network card. Now it hibernates after 30 idle minutes. A network packet wakes it, and in one test it answered 43 seconds later.
+
+## Networking: 10 Gb/s where it counts
+
+The internet line connects at 10 Gb/s, and I wanted that speed on the two servers that move big files. The rest runs at 1 Gb/s, which is enough for them.
+
+A UniFi UCG Fiber is the gateway. Behind it, a USW Pro XG 8 PoE feeds everything else and powers most of the Wi-Fi through the network cable. A second switch, a USW Flex XG, brings 10 Gb/s to Server A and Server C.
+
+- Internet: 10 Gb/s
+- Server A: 10 Gb/s
+- Server C: 10 Gb/s
+- Server B: 1 Gb/s
+- NAS: 1 Gb/s
+- Server D: 1 Gb/s
+
+Port speed of each machine. Server C is on only when needed.
+
+Wi-Fi comes from three U7 Pro XG Wall access points on 2.4, 5 and 6 GHz. The controller picks the channels again each night at 03:00. I switched some 5 GHz channels off, because one tablet can’t use them. The second switch gives no power over the cable, so the access point behind it needs its own power injector.
+
+When a fast link misbehaves, I now try another cable before anything else. The cable below taught me that.
+
+### Problem: the link that kept dropping
+
+- Saw: A 10 Gb/s link fell to 2.5, then 1, then off.
+- Wrong turn: A quiet spell looked like a fix. The drops came back.
+- Cause: One short network cable. The same machine ran at 10 Gb/s on another port, and the first port was fine with a different cable.
+- Guard: The switch counts its own drops, and I read that counter every minute. The third drop in ten minutes raises a warning. Ten quiet minutes end it.
+
+Old cable: about half of 600 test pings lost
+
+New cable: 0 of 600 lost
+
+`link_check.py`
+```
+def keeps_dropping(points):
+    # drops in the last 10 minutes, oldest first
+    on = False
+    for drops in points:
+        # 2.5, because a rate over time is rarely a whole number
+        on = drops > 2.5 or (on and drops > 0.5)
+    return on
+```
+
+## Backups: a server back in 49 seconds
+
+Files live on a Synology DS920+ with four disks in RAID 10. One SSD in front of them speeds up reading. RAID keeps the NAS running when a disk dies. It does nothing against a wrong delete, so the backups are separate.
+
+Every night the databases are saved and the servers are copied to the NAS. The NAS takes a snapshot of its own files and locks it for seven days, so nothing can delete it early. Then it encrypts what I can’t replace and sends that to Amazon S3.
+
+Each dot is one server copy kept: 7 daily, 4 weekly and 3 monthly.
+
+- What: Leaves home
+- Photos, documents, databases: Every day
+- Server images: Every Sunday
+- Films: Never. I can get them again
+
+I wanted proof that the copies work, so I restored one night’s backups to throwaway servers, with their network link off. A small server was back in 5 seconds. A virtual machine took 49 seconds, plus 10 to start. Each database took 2 to 7 seconds. The test covered single servers. I haven’t rebuilt the whole house from nothing.
+
+### Problem: the restore that could overwrite live data
+
+- Saw: One database dump names the live database inside the file. Restored as it is, it would replace the real one.
+- Fix: Restore under a new name, or rewrite those two lines first.
+- Guard: The test runs on throwaway copies. And a dump gets its real name only when it is complete, so a failed one can’t pass for a good one.
+
+`db-dump.sh`
+```
+# A failed dump must never look like a finished one
+dump() {
+  local out="$1"; shift
+  if "$@" > "$dest/$out.part"; then
+    mv "$dest/$out.part" "$dest/$out"
+  else
+    echo "FAILED: $out" >&2
+    rm -f "$dest/$out.part"
+    fail=1
+  fi
+}
+```
+
+## Apps: one file each, and a push changes nothing
+
+Most apps run in Docker. Each one is a Compose file in a single Git repository, so the repository says what should be running. Pushing a change to it doesn’t touch the running app. Nothing deploys until I say so. Then a script does it through Portainer and watches the containers for a while.
+
+I don’t use Kubernetes. One small server and plain files are enough for a house. What took more thought was where each app goes, and three questions settle it.
+
+- Question: If yes
+- Do other things depend on it?: Server B, which never sleeps
+- Does it hold terabytes?: The NAS, next to the disks
+- Is it heavy, and can it wait?: Server A
+
+### Problem: a deploy that worked, reported as failed
+
+- Saw: The script stopped with an error. The new version was running.
+- Cause: For a few seconds Docker still lists the old container. Asking about it returns 409, being removed, or 404, gone.
+- Fix: Skip containers on their way out. Any other error still stops the script. After that it watches for restarts, bad exits and failed health checks.
+
+`deploy.py`
+```
+REMOVED = ("removing", "dead")
+
+def containers(project):
+    found = []
+    for c in list_containers(project):
+        if c["State"] in REMOVED:
+            continue
+        # The old container can vanish between the list and this call
+        d = inspect(c["Id"], gone=(404, 409))
+        if not d or d["State"]["Status"] in REMOVED:
+            continue
+        found.append(d)
+    return found
+```
+
+## Ingress: three doors
+
+At home, every app has a name and a padlock. My own DNS server, Technitium, points each name to one proxy, Nginx Proxy Manager, and the proxy passes the request to the right app. One Let’s Encrypt certificate covers all the names. It is proven through DNS, so no app has to be reachable from outside to get it.
+
+Away from home, my phone uses UniFi Teleport, a VPN. Some places block a VPN. For those, a few apps also sit behind a Cloudflare Tunnel. Cloudflare asks who you are first, and then the app asks again.
+
+- At home: Every app has a name and a padlock
+- My own phone: A VPN, UniFi Teleport
+- Any browser: Cloudflare asks who you are first
+
+### Problem: opening one site broke another
+
+- Saw: “421 Misdirected Request”, but only after another app was open.
+- Cause: The apps share one certificate and one address, so the browser reuses an open HTTP/2 connection for all of them. The proxy refuses that for a site with HTTP/2 off.
+- Fix: The same setting on every site. The script that adds a site now sets it.
+
+`test-shared-connection.sh`
+```
+# Connect to site A, but ask for site B, as the browser does
+curl -sk -o /dev/null -w '%{http_code}\n' \
+  --resolve "$SITE_A:443:$PROXY" \
+  -H "Host: $SITE_B" "https://$SITE_A/"
+# 421 when B has HTTP/2 off, B's normal answer when it is on
+```
+
+## Telemetry: 14 gaps a day, then none
+
+I want to know that something broke before I need it. Read this from the bottom: each machine measures itself, one server stores the numbers, and two tools show them to me.
+
+- See: Grafana draws the graphs. Apprise sends the alerts to Discord.
+- Store: Prometheus keeps 180 days of numbers.
+- Measure: A small exporter on each machine: processor, memory, disks, heat, Wi-Fi, ports, and whether each app answers.
+
+Uptime Kuma asks a simpler question, whether each app answers. It runs on Server B and on Server D, because a monitor that is down can’t say so. A speed test measures the internet line, and InfluxDB keeps its history.
+
+### Problem: charts with holes in them
+
+- Saw: 14 gaps in one day in the charts of my software builds.
+- Cause: The collector held a lock while it waited for a slow outside service. The page that serves the numbers needed the same lock, and Prometheus gives up after 10 seconds.
+- Fix: Fetch first. Lock only to swap the numbers in.
+- Result: 0 of 1,440 readings failed over the next 24 hours.
+
+`exporter.py`
+```
+def poll_forever():
+    while True:
+        new, ok = {}, True
+        for repo in REPOS:
+            try:
+                new.update(fetch(repo))   # slow, so no lock here
+            except Exception:
+                ok = False                # keep the old numbers
+        with LOCK:                        # held for an instant
+            if ok:
+                gauges.clear()
+                gauges.update(new)
+        time.sleep(60)
+```
+
+## Home: cooling, blinds and music
+
+Home Assistant runs the house. The air conditioners are on Z-Wave, the speakers are on the home network, and Music Assistant plays to both the Sonos and the Chromecast ones.
+
+It has a virtual machine to itself on Server B. The cooling shouldn’t stop because another app is being updated. My AI agents can switch things too, but only the devices I have put a label on.
+
+### Problem: the sign-in page broken by invisible files
+
+- Saw: I installed an add-on by hand, and the sign-in page answered with error 500.
+- Cause: The tool that packed the files had added hidden ones, with names that start with “._”. The add-on reads every file in its templates folder, those included.
+- Fix: Delete them and restart.
+
+`clean-addon.sh`
+```
+find "$COMPONENT" -name '._*' -delete
+```
+
+## Interface: just ask
+
+Bailey is my own assistant. I can type to it on Discord or talk to it. Whisper turns my speech into text, an open-weight model on Ollama works out the answer, and Kokoro reads it aloud. All three run on Server A.
+
+Bailey, turn on the air conditioner.
+
+Done. It is on.
+
+An example. An answer takes about 2 to 4 seconds once the model is loaded, my own estimate.
+
+A small touch screen shows the state of the house: what is up, what is playing, the weather. The third way in is Control, the web app where my AI agents ask before they act. It has [its own page](https://clarencecastillo.me/control/), with a demo.
+
+Running a model at home means sharing memory with everything else on that server. A large model can need more than is left.
+
+### Problem: the model that froze a server
+
+- Saw: For about 40 minutes, most of the work on Server A stopped.
+- Cause: A 17 GB model was loaded beside a 16 GB virtual machine.
+- Fix: One model at a time, unloaded after five idle minutes. A large one loads only if it fits with 4 GB to spare. If it doesn’t, a smaller one answers.
+
+Server A has 32 GB. The two together need 33.
+
+`memory_guard.py`
+```
+def has_room(model):
+    size = model_size_gb(model)
+    if size <= LARGE_GB:
+        return True
+    # The loaded model is unloaded first, so its memory counts as free
+    free = available_gb() + sum(m["size"] for m in loaded_models()) / GB
+    return free >= size + MARGIN_GB
+
+def pick(model):
+    for m in (model, FALLBACK.get(model)):
+        if m and has_room(m):
+            return m
+    raise NotEnoughMemory(model)
+```
+
+## Media: films stay, photos travel
+
+Emby plays films and series on the TV, the phone and the laptop. Synology Photos holds every photo I keep. Both run on the NAS, next to the files they read, so a film doesn’t cross the network twice.
+
+I look after the two libraries differently. I can get a film again, but I can’t take the same photo twice. Photos leave home every day in the encrypted copy, and films never do.
+
+## Jobs: most work happens at night
+
+Copies come first, cleaning next, and reports in the morning.
+
+- 01:30: Databases saved
+- 02:30: Servers copied to the NAS
+- 03:00: Wi-Fi picks its channels
+- 03:30: Old Docker files cleared
+- 04:00: NAS snapshots
+- 05:00: Encrypted copy leaves home
+- 07:30: Morning report from Bailey
+- 21:00: Evening report
+
+Four schedulers share the work, and I pick one by where the work has to happen. Database copies run as system timers on Server B. Snapshots and offsite copies run on the NAS. Checks and small reports run in Windmill. Scripts that need my approval run from Control. One page lists them all with their last result.
+
+### Problem: a job that never runs raises no error
+
+- Saw: A failed job can send an alert. A job that never started can’t.
+- Fix: Compare each job’s last run with its schedule. It counts as missed after two intervals, or two hours past a set time.
+- Guard: The checker reports to a separate monitor, so it can’t go quiet either.
+
+`missed_jobs.py`
+```
+def missed(job, now):
+    if job.interval:
+        return now - job.last_run > 2 * job.interval
+    # The latest planned time that is more than two hours ago
+    slot = previous_slot(job, now - timedelta(hours=2))
+    return slot is not None and job.last_run < slot
+```
+
+## Agents and rules: my yes comes first
+
+AI agents do most of the upkeep. They read alerts, find the cause and propose a fix. A change to a running system follows the same four steps each time.
+
+- My yes: On a card that names the exact change
+- A backup: Taken right before, where one is possible
+- The change: One at a time, on one system
+- A check: By a different route than the change
+
+The hard limits are policies in Control, which checks them before an agent acts. Jobs and the assistant at home have accounts of their own. They can read a lot and change little. Passwords live in 1Password, and the repository holds only pointers to them.
+
+Once a day a check looks for new devices on the network, failed sign-ins on Server B, urgent updates and leaked accounts.
+
+## The tools, one line each
+
+- Proxmox: splits Server B into small servers
+- Docker, Portainer: run the apps, one file each
+- Synology DS920+: holds the files, the films and the backups
+- UniFi: runs the network and the Wi-Fi
+- Technitium: answers DNS at home, on two servers
+- Nginx Proxy Manager: gives every app a name and a padlock
+- Prometheus, Grafana: collect the numbers and draw them
+- Uptime Kuma: asks every app if it is there
+- Home Assistant: runs cooling, blinds and music
+- Ollama: runs the language model at home
+- Windmill: runs the small jobs
+- Emby, Synology Photos: play the films and keep the photos
+- [Control](https://clarencecastillo.me/control/): asks me before agents change things
+
+### What I still rent
+
+A few things work better outside the house.
+
+- Amazon S3: a copy that survives a fire or a theft
+- Cloudflare: a way in where a VPN is blocked
+- 1Password: the passwords, reachable when the servers are down
+- Large AI models: the harder thinking behind the agents
+
+## More
+
+- [Home page](https://clarencecastillo.me/)
+- [Control, the app for the agents](https://clarencecastillo.me/control/)

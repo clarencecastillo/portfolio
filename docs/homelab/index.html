@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My homelab, by Clarence Castillo</title>
+<meta name="description" content="How Clarence Castillo's homelab works: four servers and a NAS, 10 Gb/s networking, backups, Home Assistant, local AI, and the problems solved along the way, with code.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="homelab.css">
+<link rel="alternate" type="text/plain" href="llms.txt" title="Plain text for AI agents">
+</head>
+<body class="article">
+
+<header>
+  <p><a href="../">Clarence Castillo</a></p>
+  <h1>My homelab</h1>
+  <p class="by">By Clarence Castillo · December 2026</p>
+  <p class="lead">Four servers and a NAS at home. They run my files, my films, my home and a team of AI agents.</p>
+  <nav aria-label="Sections"><ul><li><a href="#shelf">Hardware</a></li><li><a href="#networking">Networking</a></li><li><a href="#backups">Backups</a></li><li><a href="#apps">Apps</a></li><li><a href="#ingress">Ingress</a></li><li><a href="#telemetry">Telemetry</a></li><li><a href="#home">Home</a></li><li><a href="#interface">Interface</a></li><li><a href="#media">Media</a></li><li><a href="#jobs">Jobs</a></li><li><a href="#rules">Agents and rules</a></li><li><a href="#tools">Tools</a></li></ul></nav>
+</header>
+
+<main>
+<section aria-labelledby="shelf">
+<h2 id="shelf">What is on the shelf</h2>
+<p>Each machine has one kind of job. Server B is small and never sleeps, so most of what the others need lives there: the databases, the home DNS, the proxy, the monitoring and Home Assistant. Proxmox splits it into several small servers, so I can restart one without touching the rest.</p>
+<p>Server A runs the AI agents and a language model of its own. Server C is the strongest and the hungriest, so it sleeps until a heavy build needs it. Server D is the spare. If Server B stops, Server D still answers DNS, and its monitor still tells me.</p>
+<figure class="drawn"><div class="rack"><div class="unit"><div class="box low" aria-hidden="true"><span class="led"></span><span class="port lit"></span><span class="port lit"></span><span class="port"></span><span class="port"></span><span class="port"></span><span class="port"></span></div><p><strong>Gateway</strong> Internet in, 10 Gb/s</p></div><div class="unit"><div class="box low" aria-hidden="true"><span class="led"></span><span class="port lit"></span><span class="port lit"></span><span class="port lit"></span><span class="port lit"></span><span class="port lit"></span><span class="port lit"></span><span class="port"></span><span class="port"></span></div><p><strong>Main switch</strong> Feeds the rest, powers the Wi-Fi</p></div><div class="unit"><div class="box key" aria-hidden="true"><span class="led"></span><span class="vent"></span></div><p><strong>Server B, always on</strong> Home Assistant, databases, monitoring, small apps</p></div><div class="unit"><div class="box " aria-hidden="true"><span class="led"></span><span class="vent"></span></div><p><strong>Server A, always on</strong> AI agents, and a model of its own</p></div><div class="unit"><div class="box low" aria-hidden="true"><span class="led"></span><span class="vent"></span></div><p><strong>Server D, always on</strong> The spare: second DNS, second monitor</p></div><div class="unit"><div class="box dash" aria-hidden="true"><span class="led off"></span><span class="vent"></span></div><p><strong>Server C, asleep</strong> Wakes for heavy builds, then hibernates</p></div><div class="unit"><div class="box tall" aria-hidden="true"><span class="bay"></span><span class="bay"></span><span class="bay"></span><span class="bay"></span></div><p><strong>NAS, always on</strong> Four disks, 28 TB. Files, films, photos, backups</p></div></div><figcaption>Drawn by job, not to scale.</figcaption></figure>
+<p>Server B is a small box, and it ran hot. The first fix worked for a week.</p>
+<div class="problem"><h3>Problem: the fix that vanished with the power</h3><dl><dt>Saw</dt><dd>99 °C. I halved the processor’s power limit, from 40 to 20 watts, and it dropped to 79 °C. A week later it reached 100 °C.</dd><dt>Cause</dt><dd>I had set the limit by hand, and it lasts only until the next power-off.</dd><dt>Fix</dt><dd>A small service sets it at every start. Afterwards it read 69 °C under light load.</dd></dl></div>
+<figure class="code"><figcaption>power-limit.service</figcaption><pre><code>[Service]
+Type=oneshot
+RemainAfterExit=yes
+<i># 20 watts, written in microwatts</i>
+ExecStart=/bin/sh -c 'echo 20000000 &gt; /sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw'
+
+[Install]
+WantedBy=multi-user.target</code></pre></figure>
+<p>Server C has a fault I never explained. It froze every time it woke from sleep. Turning off a power-saving option changed nothing, and neither did disabling the fast network card. Now it hibernates after 30 idle minutes. A network packet wakes it, and in one test it answered 43 seconds later.</p>
+</section>
+
+<section aria-labelledby="networking">
+<h2 id="networking">Networking: 10 Gb/s where it counts</h2>
+<p>The internet line connects at 10 Gb/s, and I wanted that speed on the two servers that move big files. The rest runs at 1 Gb/s, which is enough for them.</p>
+<p>A UniFi UCG Fiber is the gateway. Behind it, a USW Pro XG 8 PoE feeds everything else and powers most of the Wi-Fi through the network cable. A second switch, a USW Flex XG, brings 10 Gb/s to Server A and Server C.</p>
+<figure class="drawn"><div class="bars"><span>Internet</span><svg class="" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10"/></svg><span>10 Gb/s</span><span>Server A</span><svg class="" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10"/></svg><span>10 Gb/s</span><span>Server C</span><svg class="" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="10"/></svg><span>10 Gb/s</span><span>Server B</span><svg class="s" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/></svg><span>1 Gb/s</span><span>NAS</span><svg class="s" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/></svg><span>1 Gb/s</span><span>Server D</span><svg class="s" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/></svg><span>1 Gb/s</span></div><figcaption>Port speed of each machine. Server C is on only when needed.</figcaption></figure>
+<p>Wi-Fi comes from three U7 Pro XG Wall access points on 2.4, 5 and 6 GHz. The controller picks the channels again each night at 03:00. I switched some 5 GHz channels off, because one tablet can’t use them. The second switch gives no power over the cable, so the access point behind it needs its own power injector.</p>
+<p>When a fast link misbehaves, I now try another cable before anything else. The cable below taught me that.</p>
+<div class="problem"><h3>Problem: the link that kept dropping</h3><dl><dt>Saw</dt><dd>A 10 Gb/s link fell to 2.5, then 1, then off.</dd><dt>Wrong turn</dt><dd>A quiet spell looked like a fix. The drops came back.</dd><dt>Cause</dt><dd>One short network cable. The same machine ran at 10 Gb/s on another port, and the first port was fine with a different cable.</dd><dt>Guard</dt><dd>The switch counts its own drops, and I read that counter every minute. The third drop in ten minutes raises a warning. Ten quiet minutes end it.</dd></dl><div class="strip"><p>Old cable: about half of 600 test pings lost</p><div aria-hidden="true"><i></i><i class="lost"></i></div><p>New cable: 0 of 600 lost</p><div aria-hidden="true"><i></i></div></div></div>
+<figure class="code"><figcaption>link_check.py</figcaption><pre><code><b>def</b> keeps_dropping(points):
+    <i># drops in the last 10 minutes, oldest first</i>
+    on = <b>False</b>
+    <b>for</b> drops <b>in</b> points:
+        <i># 2.5, because a rate over time is rarely a whole number</i>
+        on = drops &gt; 2.5 <b>or</b> (on <b>and</b> drops &gt; 0.5)
+    <b>return</b> on</code></pre></figure>
+</section>
+
+<section aria-labelledby="backups">
+<h2 id="backups">Backups: a server back in 49 seconds</h2>
+<p>Files live on a Synology DS920+ with four disks in RAID 10. One SSD in front of them speeds up reading. RAID keeps the NAS running when a disk dies. It does nothing against a wrong delete, so the backups are separate.</p>
+<p>Every night the databases are saved and the servers are copied to the NAS. The NAS takes a snapshot of its own files and locks it for seven days, so nothing can delete it early. Then it encrypts what I can’t replace and sends that to Amazon S3.</p>
+<figure class="drawn"><svg class="wide" viewBox="0 0 700 118" aria-hidden="true"><text x="0" y="27">Daily, 7</text><path class="line" d="M114.0 22H686.0"/><circle cx="626.4" cy="22" r="6"/><circle cx="601.7" cy="22" r="6"/><circle cx="582.7" cy="22" r="6"/><circle cx="566.7" cy="22" r="6"/><circle cx="552.7" cy="22" r="6"/><circle cx="539.9" cy="22" r="6"/><circle cx="528.2" cy="22" r="6"/><text x="0" y="57">Weekly, 4</text><path class="line" d="M114.0 52H686.0"/><circle cx="528.2" cy="52" r="6"/><circle cx="462.9" cy="52" r="6"/><circle cx="412.7" cy="52" r="6"/><circle cx="370.4" cy="52" r="6"/><text x="0" y="87">Monthly, 3</text><path class="line" d="M114.0 82H686.0"/><circle cx="359.4" cy="82" r="6"/><circle cx="220.2" cy="82" r="6"/><circle cx="117.1" cy="82" r="6"/><text class="soft" x="686.0" y="112" text-anchor="end">last night</text><text class="soft" x="462.9" y="112" text-anchor="middle">2 weeks</text><text class="soft" x="220.2" y="112" text-anchor="middle">2 months</text></svg><svg class="narrow" viewBox="0 0 340 118" aria-hidden="true"><text x="0" y="27">Daily, 7</text><path class="line" d="M92.0 22H326.0"/><circle cx="301.6" cy="22" r="4.5"/><circle cx="291.5" cy="22" r="4.5"/><circle cx="283.7" cy="22" r="4.5"/><circle cx="277.2" cy="22" r="4.5"/><circle cx="271.4" cy="22" r="4.5"/><circle cx="266.2" cy="22" r="4.5"/><circle cx="261.5" cy="22" r="4.5"/><text x="0" y="57">Weekly, 4</text><path class="line" d="M92.0 52H326.0"/><circle cx="261.5" cy="52" r="4.5"/><circle cx="234.7" cy="52" r="4.5"/><circle cx="214.2" cy="52" r="4.5"/><circle cx="196.9" cy="52" r="4.5"/><text x="0" y="87">Monthly, 3</text><path class="line" d="M92.0 82H326.0"/><circle cx="192.4" cy="82" r="4.5"/><circle cx="135.5" cy="82" r="4.5"/><circle cx="93.3" cy="82" r="4.5"/><text class="soft" x="326.0" y="112" text-anchor="end">last night</text><text class="soft" x="214.2" y="112" text-anchor="middle">3 weeks</text><text class="soft" x="135.5" y="112" text-anchor="middle">2 months</text></svg><figcaption>Each dot is one server copy kept: 7 daily, 4 weekly and 3 monthly.</figcaption></figure>
+<table><thead><tr><th>What</th><th>Leaves home</th></tr></thead><tbody><tr><td>Photos, documents, databases</td><td>Every day</td></tr><tr><td>Server images</td><td>Every Sunday</td></tr><tr><td>Films</td><td>Never. I can get them again</td></tr></tbody></table>
+<p>I wanted proof that the copies work, so I restored one night’s backups to throwaway servers, with their network link off. A small server was back in 5 seconds. A virtual machine took 49 seconds, plus 10 to start. Each database took 2 to 7 seconds. The test covered single servers. I haven’t rebuilt the whole house from nothing.</p>
+<div class="problem"><h3>Problem: the restore that could overwrite live data</h3><dl><dt>Saw</dt><dd>One database dump names the live database inside the file. Restored as it is, it would replace the real one.</dd><dt>Fix</dt><dd>Restore under a new name, or rewrite those two lines first.</dd><dt>Guard</dt><dd>The test runs on throwaway copies. And a dump gets its real name only when it is complete, so a failed one can’t pass for a good one.</dd></dl></div>
+<figure class="code"><figcaption>db-dump.sh</figcaption><pre><code><i># A failed dump must never look like a finished one</i>
+dump() {
+  <b>local</b> out="$1"; shift
+  <b>if</b> "$@" &gt; "$dest/$out.part"; <b>then</b>
+    mv "$dest/$out.part" "$dest/$out"
+  <b>else</b>
+    echo "FAILED: $out" &gt;&amp;2
+    rm -f "$dest/$out.part"
+    fail=1
+  <b>fi</b>
+}</code></pre></figure>
+</section>
+
+<section aria-labelledby="apps">
+<h2 id="apps">Apps: one file each, and a push changes nothing</h2>
+<p>Most apps run in Docker. Each one is a Compose file in a single Git repository, so the repository says what should be running. Pushing a change to it doesn’t touch the running app. Nothing deploys until I say so. Then a script does it through Portainer and watches the containers for a while.</p>
+<p>I don’t use Kubernetes. One small server and plain files are enough for a house. What took more thought was where each app goes, and three questions settle it.</p>
+<table><thead><tr><th>Question</th><th>If yes</th></tr></thead><tbody><tr><td>Do other things depend on it?</td><td>Server B, which never sleeps</td></tr><tr><td>Does it hold terabytes?</td><td>The NAS, next to the disks</td></tr><tr><td>Is it heavy, and can it wait?</td><td>Server A</td></tr></tbody></table>
+<div class="problem"><h3>Problem: a deploy that worked, reported as failed</h3><dl><dt>Saw</dt><dd>The script stopped with an error. The new version was running.</dd><dt>Cause</dt><dd>For a few seconds Docker still lists the old container. Asking about it returns 409, being removed, or 404, gone.</dd><dt>Fix</dt><dd>Skip containers on their way out. Any other error still stops the script. After that it watches for restarts, bad exits and failed health checks.</dd></dl></div>
+<figure class="code"><figcaption>deploy.py</figcaption><pre><code>REMOVED = ("removing", "dead")
+
+<b>def</b> containers(project):
+    found = []
+    <b>for</b> c <b>in</b> list_containers(project):
+        <b>if</b> c["State"] <b>in</b> REMOVED:
+            <b>continue</b>
+        <i># The old container can vanish between the list and this call</i>
+        d = inspect(c["Id"], gone=(404, 409))
+        <b>if</b> <b>not</b> d <b>or</b> d["State"]["Status"] <b>in</b> REMOVED:
+            <b>continue</b>
+        found.append(d)
+    <b>return</b> found</code></pre></figure>
+</section>
+
+<section aria-labelledby="ingress">
+<h2 id="ingress">Ingress: three doors</h2>
+<p>At home, every app has a name and a padlock. My own DNS server, Technitium, points each name to one proxy, Nginx Proxy Manager, and the proxy passes the request to the right app. One Let’s Encrypt certificate covers all the names. It is proven through DNS, so no app has to be reachable from outside to get it.</p>
+<p>Away from home, my phone uses UniFi Teleport, a VPN. Some places block a VPN. For those, a few apps also sit behind a Cloudflare Tunnel. Cloudflare asks who you are first, and then the app asks again.</p>
+<figure class="drawn"><ul class="doors"><li><svg viewBox="0 0 92 120" aria-hidden="true"><path class="frame" d="M6 118V44a40 40 0 0 1 80 0v74z"/><path class="leaf" d="M18 118V48a28 28 0 0 1 56 0v70z"/><circle cx="64" cy="82" r="3.5"/></svg><strong>At home</strong> <span>Every app has a name and a padlock</span></li><li><svg viewBox="0 0 92 120" aria-hidden="true"><path class="frame" d="M6 118V44a40 40 0 0 1 80 0v74z"/><path class="leaf" d="M18 118V48a28 28 0 0 1 56 0v70z"/><circle cx="64" cy="82" r="3.5"/></svg><strong>My own phone</strong> <span>A VPN, UniFi Teleport</span></li><li><svg viewBox="0 0 92 120" aria-hidden="true"><path class="frame" d="M6 118V44a40 40 0 0 1 80 0v74z"/><path class="leaf" d="M18 118V48a28 28 0 0 1 56 0v70z"/><circle cx="64" cy="82" r="3.5"/></svg><strong>Any browser</strong> <span>Cloudflare asks who you are first</span></li></ul></figure>
+<div class="problem"><h3>Problem: opening one site broke another</h3><dl><dt>Saw</dt><dd>“421 Misdirected Request”, but only after another app was open.</dd><dt>Cause</dt><dd>The apps share one certificate and one address, so the browser reuses an open HTTP/2 connection for all of them. The proxy refuses that for a site with HTTP/2 off.</dd><dt>Fix</dt><dd>The same setting on every site. The script that adds a site now sets it.</dd></dl></div>
+<figure class="code"><figcaption>test-shared-connection.sh</figcaption><pre><code><i># Connect to site A, but ask for site B, as the browser does</i>
+curl -sk -o /dev/null -w '%{http_code}\n' \
+  --resolve "$SITE_A:443:$PROXY" \
+  -H "Host: $SITE_B" "https://$SITE_A/"
+<i># 421 when B has HTTP/2 off, B's normal answer when it is on</i></code></pre></figure>
+</section>
+
+<section aria-labelledby="telemetry">
+<h2 id="telemetry">Telemetry: 14 gaps a day, then none</h2>
+<p>I want to know that something broke before I need it. Read this from the bottom: each machine measures itself, one server stores the numbers, and two tools show them to me.</p>
+<figure class="drawn"><ol class="layers"><li><strong>See</strong><span>Grafana draws the graphs. Apprise sends the alerts to Discord.</span></li><li><strong>Store</strong><span>Prometheus keeps 180 days of numbers.</span></li><li><strong>Measure</strong><span>A small exporter on each machine: processor, memory, disks, heat, Wi-Fi, ports, and whether each app answers.</span></li></ol></figure>
+<p>Uptime Kuma asks a simpler question, whether each app answers. It runs on Server B and on Server D, because a monitor that is down can’t say so. A speed test measures the internet line, and InfluxDB keeps its history.</p>
+<div class="problem"><h3>Problem: charts with holes in them</h3><dl><dt>Saw</dt><dd>14 gaps in one day in the charts of my software builds.</dd><dt>Cause</dt><dd>The collector held a lock while it waited for a slow outside service. The page that serves the numbers needed the same lock, and Prometheus gives up after 10 seconds.</dd><dt>Fix</dt><dd>Fetch first. Lock only to swap the numbers in.</dd><dt>Result</dt><dd>0 of 1,440 readings failed over the next 24 hours.</dd></dl></div>
+<figure class="code"><figcaption>exporter.py</figcaption><pre><code><b>def</b> poll_forever():
+    <b>while</b> <b>True</b>:
+        new, ok = {}, <b>True</b>
+        <b>for</b> repo <b>in</b> REPOS:
+            <b>try</b>:
+                new.update(fetch(repo))   <i># slow, so no lock here</i>
+            <b>except</b> Exception:
+                ok = <b>False</b>                <i># keep the old numbers</i>
+        <b>with</b> LOCK:                        <i># held for an instant</i>
+            <b>if</b> ok:
+                gauges.clear()
+                gauges.update(new)
+        time.sleep(60)</code></pre></figure>
+</section>
+
+<section aria-labelledby="home">
+<h2 id="home">Home: cooling, blinds and music</h2>
+<p>Home Assistant runs the house. The air conditioners are on Z-Wave, the speakers are on the home network, and Music Assistant plays to both the Sonos and the Chromecast ones.</p>
+<p>It has a virtual machine to itself on Server B. The cooling shouldn’t stop because another app is being updated. My AI agents can switch things too, but only the devices I have put a label on.</p>
+<div class="problem"><h3>Problem: the sign-in page broken by invisible files</h3><dl><dt>Saw</dt><dd>I installed an add-on by hand, and the sign-in page answered with error 500.</dd><dt>Cause</dt><dd>The tool that packed the files had added hidden ones, with names that start with “._”. The add-on reads every file in its templates folder, those included.</dd><dt>Fix</dt><dd>Delete them and restart.</dd></dl></div>
+<figure class="code"><figcaption>clean-addon.sh</figcaption><pre><code>find "$COMPONENT" -name '._*' -delete</code></pre></figure>
+</section>
+
+<section aria-labelledby="interface">
+<h2 id="interface">Interface: just ask</h2>
+<p>Bailey is my own assistant. I can type to it on Discord or talk to it. Whisper turns my speech into text, an open-weight model on Ollama works out the answer, and Kokoro reads it aloud. All three run on Server A.</p>
+<figure class="drawn"><div class="chat"><p class="me">Bailey, turn on the air conditioner.</p><p>Done. It is on.</p></div><figcaption>An example. An answer takes about 2 to 4 seconds once the model is loaded, my own estimate.</figcaption></figure>
+<p>A small touch screen shows the state of the house: what is up, what is playing, the weather. The third way in is Control, the web app where my AI agents ask before they act. It has <a href="../control/">its own page</a>, with a demo.</p>
+<p>Running a model at home means sharing memory with everything else on that server. A large model can need more than is left.</p>
+<div class="problem"><h3>Problem: the model that froze a server</h3><dl><dt>Saw</dt><dd>For about 40 minutes, most of the work on Server A stopped.</dd><dt>Cause</dt><dd>A 17 GB model was loaded beside a 16 GB virtual machine.</dd><dt>Fix</dt><dd>One model at a time, unloaded after five idle minutes. A large one loads only if it fits with 4 GB to spare. If it doesn’t, a smaller one answers.</dd></dl><div class="memory"><div aria-hidden="true"><span class="model">Model, 17 GB</span><span class="vm">Virtual machine, 16 GB</span></div><p>Server A has 32 GB. The two together need 33.</p></div></div>
+<figure class="code"><figcaption>memory_guard.py</figcaption><pre><code><b>def</b> has_room(model):
+    size = model_size_gb(model)
+    <b>if</b> size &lt;= LARGE_GB:
+        <b>return</b> <b>True</b>
+    <i># The loaded model is unloaded first, so its memory counts as free</i>
+    free = available_gb() + sum(m["size"] <b>for</b> m <b>in</b> loaded_models()) / GB
+    <b>return</b> free &gt;= size + MARGIN_GB
+
+<b>def</b> pick(model):
+    <b>for</b> m <b>in</b> (model, FALLBACK.get(model)):
+        <b>if</b> m <b>and</b> has_room(m):
+            <b>return</b> m
+    <b>raise</b> NotEnoughMemory(model)</code></pre></figure>
+</section>
+
+<section aria-labelledby="media">
+<h2 id="media">Media: films stay, photos travel</h2>
+<p>Emby plays films and series on the TV, the phone and the laptop. Synology Photos holds every photo I keep. Both run on the NAS, next to the files they read, so a film doesn’t cross the network twice.</p>
+<p>I look after the two libraries differently. I can get a film again, but I can’t take the same photo twice. Photos leave home every day in the encrypted copy, and films never do.</p>
+</section>
+
+<section aria-labelledby="jobs">
+<h2 id="jobs">Jobs: most work happens at night</h2>
+<p>Copies come first, cleaning next, and reports in the morning.</p>
+<figure class="drawn"><div class="clock"><svg viewBox="0 0 320 320" aria-hidden="true"><circle class="ring" cx="160" cy="160" r="118"/><path class="busy" d="M205.2 51.0A118 118 0 0 1 274.0 129.5"/><path class="tick" d="M160.0 60.0L160.0 74.0"/><path class="tick" d="M185.9 63.4L184.1 70.2"/><path class="tick" d="M210.0 73.4L206.5 79.5"/><path class="tick" d="M230.7 89.3L225.8 94.2"/><path class="tick" d="M246.6 110.0L240.5 113.5"/><path class="tick" d="M256.6 134.1L249.8 135.9"/><path class="tick" d="M260.0 160.0L246.0 160.0"/><path class="tick" d="M256.6 185.9L249.8 184.1"/><path class="tick" d="M246.6 210.0L240.5 206.5"/><path class="tick" d="M230.7 230.7L225.8 225.8"/><path class="tick" d="M210.0 246.6L206.5 240.5"/><path class="tick" d="M185.9 256.6L184.1 249.8"/><path class="tick" d="M160.0 260.0L160.0 246.0"/><path class="tick" d="M134.1 256.6L135.9 249.8"/><path class="tick" d="M110.0 246.6L113.5 240.5"/><path class="tick" d="M89.3 230.7L94.2 225.8"/><path class="tick" d="M73.4 210.0L79.5 206.5"/><path class="tick" d="M63.4 185.9L70.2 184.1"/><path class="tick" d="M60.0 160.0L74.0 160.0"/><path class="tick" d="M63.4 134.1L70.2 135.9"/><path class="tick" d="M73.4 110.0L79.5 113.5"/><path class="tick" d="M89.3 89.3L94.2 94.2"/><path class="tick" d="M110.0 73.4L113.5 79.5"/><path class="tick" d="M134.1 63.4L135.9 70.2"/><text class="soft" x="160.0" y="95.0" text-anchor="middle">00</text><text class="soft" x="230.0" y="165.0" text-anchor="middle">06</text><text class="soft" x="160.0" y="235.0" text-anchor="middle">12</text><text class="soft" x="90.0" y="165.0" text-anchor="middle">18</text><circle class="job" cx="205.2" cy="51.0" r="7"/><circle class="job" cx="231.8" cy="66.4" r="7"/><circle class="job" cx="243.4" cy="76.6" r="7"/><circle class="job" cx="253.6" cy="88.2" r="7"/><circle class="job" cx="262.2" cy="101.0" r="7"/><circle class="job" cx="274.0" cy="129.5" r="7"/><circle class="job" cx="269.0" cy="205.2" r="7"/><circle class="job" cx="76.6" cy="76.6" r="7"/><text x="160" y="156" text-anchor="middle" class="big">One day</text><text class="soft" x="160" y="176" text-anchor="middle">at home</text></svg><ol><li><strong>01:30</strong> <span>Databases saved</span></li><li><strong>02:30</strong> <span>Servers copied to the NAS</span></li><li><strong>03:00</strong> <span>Wi-Fi picks its channels</span></li><li><strong>03:30</strong> <span>Old Docker files cleared</span></li><li><strong>04:00</strong> <span>NAS snapshots</span></li><li><strong>05:00</strong> <span>Encrypted copy leaves home</span></li><li><strong>07:30</strong> <span>Morning report from Bailey</span></li><li><strong>21:00</strong> <span>Evening report</span></li></ol></div></figure>
+<p>Four schedulers share the work, and I pick one by where the work has to happen. Database copies run as system timers on Server B. Snapshots and offsite copies run on the NAS. Checks and small reports run in Windmill. Scripts that need my approval run from Control. One page lists them all with their last result.</p>
+<div class="problem"><h3>Problem: a job that never runs raises no error</h3><dl><dt>Saw</dt><dd>A failed job can send an alert. A job that never started can’t.</dd><dt>Fix</dt><dd>Compare each job’s last run with its schedule. It counts as missed after two intervals, or two hours past a set time.</dd><dt>Guard</dt><dd>The checker reports to a separate monitor, so it can’t go quiet either.</dd></dl></div>
+<figure class="code"><figcaption>missed_jobs.py</figcaption><pre><code><b>def</b> missed(job, now):
+    <b>if</b> job.interval:
+        <b>return</b> now - job.last_run &gt; 2 * job.interval
+    <i># The latest planned time that is more than two hours ago</i>
+    slot = previous_slot(job, now - timedelta(hours=2))
+    <b>return</b> slot <b>is</b> <b>not</b> <b>None</b> <b>and</b> job.last_run &lt; slot</code></pre></figure>
+</section>
+
+<section aria-labelledby="rules">
+<h2 id="rules">Agents and rules: my yes comes first</h2>
+<p>AI agents do most of the upkeep. They read alerts, find the cause and propose a fix. A change to a running system follows the same four steps each time.</p>
+<figure class="drawn"><ol class="steps"><li><strong>My yes</strong> <span>On a card that names the exact change</span></li><li><strong>A backup</strong> <span>Taken right before, where one is possible</span></li><li><strong>The change</strong> <span>One at a time, on one system</span></li><li><strong>A check</strong> <span>By a different route than the change</span></li></ol></figure>
+<p>The hard limits are policies in Control, which checks them before an agent acts. Jobs and the assistant at home have accounts of their own. They can read a lot and change little. Passwords live in 1Password, and the repository holds only pointers to them.</p>
+<p>Once a day a check looks for new devices on the network, failed sign-ins on Server B, urgent updates and leaked accounts.</p>
+</section>
+
+<section aria-labelledby="tools">
+<h2 id="tools">The tools, one line each</h2>
+<table><tbody><tr><td>Proxmox</td><td>splits Server B into small servers</td></tr><tr><td>Docker, Portainer</td><td>run the apps, one file each</td></tr><tr><td>Synology DS920+</td><td>holds the files, the films and the backups</td></tr><tr><td>UniFi</td><td>runs the network and the Wi-Fi</td></tr><tr><td>Technitium</td><td>answers DNS at home, on two servers</td></tr><tr><td>Nginx Proxy Manager</td><td>gives every app a name and a padlock</td></tr><tr><td>Prometheus, Grafana</td><td>collect the numbers and draw them</td></tr><tr><td>Uptime Kuma</td><td>asks every app if it is there</td></tr><tr><td>Home Assistant</td><td>runs cooling, blinds and music</td></tr><tr><td>Ollama</td><td>runs the language model at home</td></tr><tr><td>Windmill</td><td>runs the small jobs</td></tr><tr><td>Emby, Synology Photos</td><td>play the films and keep the photos</td></tr><tr><td><a href="../control/">Control</a></td><td>asks me before agents change things</td></tr></tbody></table>
+<h3>What I still rent</h3>
+<p>A few things work better outside the house.</p>
+<table><tbody><tr><td>Amazon S3</td><td>a copy that survives a fire or a theft</td></tr><tr><td>Cloudflare</td><td>a way in where a VPN is blocked</td></tr><tr><td>1Password</td><td>the passwords, reachable when the servers are down</td></tr><tr><td>Large AI models</td><td>the harder thinking behind the agents</td></tr></tbody></table>
+</section>
+</main>
+
+<footer><p>This page in plain text: <a href="llms.txt">llms.txt</a>.</p></footer>
+</body>
+</html>

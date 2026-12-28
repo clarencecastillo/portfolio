@@ -111,7 +111,7 @@ strong { font-weight: 600; }
   .links a[href*="linkedin.com"]::after { content: ": linkedin.com/in/clarencefgcastillo"; }
   .links a[href*="github.com"]::after { content: ": github.com/clarencecastillo"; }
   .open { margin-top: 2pt; }
-  .row { margin-top: 9pt; }
+  .row { margin-top: 7.5pt; }
   .bio > * + * { margin-top: 4pt; }
   .work { gap: 3.5pt; }
   .jobs { gap: 7pt; }

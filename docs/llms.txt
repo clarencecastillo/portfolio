@@ -47,6 +47,7 @@
 ## Projects
 
 - [Control](https://clarencecastillo.me/control/): a web app where AI agents ask their owner for decisions and report what they did. Open source release to come. The page has a demo. [In plain text](https://clarencecastillo.me/control/llms.txt).
+- [Homelab](https://clarencecastillo.me/homelab/): how the home setup is built, topic by topic, with the problems solved and the code. [In plain text](https://clarencecastillo.me/homelab/llms.txt).
 - [Power Thesaurus for Alfred](https://github.com/clarencecastillo/alfred-powerthesaurus): synonyms and antonyms inside Alfred, the Mac launcher. Python, over 100 stars on GitHub. Released in 2017, retired in 2026.
 
 ## Education
