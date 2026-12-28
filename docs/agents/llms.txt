@@ -82,7 +82,7 @@ Every agent is a separate session with its own scope. They run in three places, 
 
 Memory outlives the model. A session forgets when it ends. The next one reads the history and carries on, also when another model runs it. The model is a setting per session.
 
-- Activity: 2,545 GitHub contributions in the last year, and 842 million AI tokens since 23 September 2026, much of it by AI agents (to 27 December 2026)
+- Activity: 3,313 GitHub contributions in the last year, and 951 million AI tokens since 23 September 2026, much of it by AI agents (to 28 December 2026)
 
 ## What it connects to
 
