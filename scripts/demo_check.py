@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tries the Control page in three browsers, at phone and computer width, under the page's own content policy:
-all four answers in the demo's frame, both diagrams, the ways in and out. `app_check.py` tries the demo's own controls.
+all four answers and every page in the demo's frame, both diagrams, the policies, the integrations, the ways in and out.
+`app_check.py` tries the demo's own controls.
 
 The site is served in a folder, /portfolio/, as GitHub Pages does before the domain is set.
 
@@ -75,13 +76,36 @@ def main(out=None, engines=ENGINES):
                     want(f"{at}: diagram, {event.inner_text()}", g.locator(".map .on").count() == 5
                          and g.locator(".wires .lit").count() == 4 and end in g.locator("#story").inner_text()
                          and g.locator("#story ul").count() == 2)
-                for route in g.locator("#routes button").all():  # every step has its box, numbered
-                    route.click()
-                    n = g.evaluate("id => document.getElementById(id).content.children.length", route.get_attribute("data-route"))
-                    badges = "·".join(g.locator(".arch .n").all_inner_texts()).split("·")
-                    want(f"{at}: parts, {route.inner_text()}", g.locator("#trace li").count() == n == len(badges)
-                         and route.get_attribute("aria-pressed") == "true")
-                want(f"{at}: too wide after routes", fits())
+                bar = g.locator("#play input")  # the bar goes back and forth, and says where it is
+                bar.press("Home"); bar.press("ArrowLeft")
+                want(f"{at}: diagram rewinds", g.locator(".map .on").count() == 1)
+                bar.press("ArrowRight")
+                want(f"{at}: diagram steps", g.locator(".map .on").count() == 2 and "Step 2 of 5" in bar.get_attribute("aria-valuetext"))
+                for case, stop in (("restart", "The app is back"), ("mail", "The mail is sent"), ("log", "Nothing is written"), ("delete", "The backups stay")):
+                    if width == 1280:
+                        want(f"{at}: policies, table", g.locator("table.checks").is_visible() and g.locator("table.checks tbody tr").count() == 4)
+                        break
+                    g.locator(f"label[for=case-{case}]").click()
+                    want(f"{at}: policies, {case}", g.locator("ol.line:visible").count() == 1 and stop in g.locator("ol.line:visible").inner_text())
+                want(f"{at}: parts, stories", g.locator("#picks button").count() == 5)
+                for pick in g.locator("#picks button").all():  # every step has its box, numbered
+                    pick.click()
+                    steps = g.locator(f"#{pick.get_attribute('value')} li")
+                    badges = " + ".join(g.locator("#arch .n").all_text_contents()).split(" + ")
+                    want(f"{at}: parts, {pick.inner_text()}", steps.count() == len(badges) == g.locator(".route:not([hidden]) li.on").count()
+                         and pick.get_attribute("aria-pressed") == "true"
+                         and f"{steps.count()} of {steps.count()}" in g.locator("#caption").inner_text())
+                for app in g.locator("#apps label").all():
+                    app.click()
+                    name = app.locator("input").get_attribute("value")
+                    want(f"{at}: integrations, {name}", g.locator(".uses > div:visible").count() == 1 and g.locator(f"#uses-{name} li").first.is_visible())
+                g.locator(".demo iframe").evaluate("e => e.scrollIntoView({block: 'center'})")
+                for page in ("home", "fleet", "jobs", "artefacts", "stats", "projects", "calendar", "policies"):
+                    if not wide:
+                        f.locator("[popovertarget=drawer]").first.click()
+                    f.locator(f"{'header nav' if wide else '#drawer'} [data-page={page}]").first.click()
+                    want(f"{at}: demo page {page}", f.locator("#page").is_visible() and f.locator("body").get_attribute("data-page") == page and fits())
+                want(f"{at}: too wide at the end", fits())
                 shot("all")
                 c.close()
         g = b.new_context().new_page()  # the home page, its files and the way to the Control page and back
@@ -99,13 +123,21 @@ def main(out=None, engines=ENGINES):
             g.wait_for_url(base + "/control/", timeout=10000)
         g = b.new_context().new_page()  # with motion: the diagram plays by itself once in view, and stops when asked
         g.goto(base + "/control/")
-        want("motion: diagram plays before it is seen", g.locator("#story > li").count() == 0)
+        bar, button = g.locator("#play input"), g.locator("#play button")
+        want(f"{engine} motion: diagram plays before it is seen", float(bar.input_value()) == 0)
         g.locator(".map").scroll_into_view_if_needed()
-        g.locator(".map button[aria-pressed=true]", has_text="Calendar").wait_for(timeout=15000)
-        g.locator("#pause").click()
-        n = g.locator("#story > li").count()
-        g.wait_for_timeout(2500)
-        want("motion: pause", g.locator("#story > li").count() == n and g.locator("#pause").inner_text() == "Play")
+        g.locator("#play button.playing").wait_for(timeout=5000)
+        g.wait_for_timeout(1500)
+        button.click()
+        n = float(bar.input_value())
+        g.wait_for_timeout(1000)
+        want(f"{engine} motion: pause", n > 0 and float(bar.input_value()) == n and button.get_attribute("aria-label") == "Play")
+        box = bar.bounding_box()  # drag to the end, then most of the way back
+        g.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2); g.mouse.down()
+        g.mouse.move(box["x"] + box["width"] - 2, box["y"] + box["height"] / 2, steps=5)
+        want(f"{engine} motion: drag forward", g.locator(".map .on").count() == 5)
+        g.mouse.move(box["x"] + 12, box["y"] + box["height"] / 2, steps=5); g.mouse.up()
+        want(f"{engine} motion: drag back", g.locator(".map .on").count() == 1)
         g = b.new_context(java_script_enabled=False).new_page()
         g.goto(base + "/control/")
         want("no JavaScript: no pointer to the text copy", g.locator(".demo a[href='llms.txt']").is_visible())

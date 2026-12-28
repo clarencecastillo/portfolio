@@ -15,8 +15,10 @@
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="agents.css">
 <link rel="alternate" type="text/plain" href="llms.txt" title="Plain text for AI agents">
+<script src="player.js" defer></script>
 <script src="flow.js" defer></script>
 <script src="parts.js" defer></script>
+<script src="apps.js" defer></script>
 </head>
 <body class="tour">
 
@@ -28,8 +30,8 @@
 
 <main>
   <section class="demo" aria-label="Try Control">
-    <iframe src="app/" title="Control's inbox with four made-up requests"></iframe>
-    <p class="wrap">A copy of Control's inbox with made-up requests. Nothing you press leaves this page. <a href="app/">Open the demo on its own</a>, or read the <a href="llms.txt">plain-text copy</a>.</p>
+    <iframe src="app/" title="A demo of Control with made-up data"></iframe>
+    <p class="wrap">A copy of Control with made-up data. Every page in its menu opens. Nothing you press leaves this page. <a href="app/">Open the demo on its own</a>, or read the <a href="llms.txt">plain-text copy</a>.</p>
   </section>
 
   <section class="flow" aria-labelledby="flow">
@@ -61,7 +63,7 @@
       </div>
       <div class="col">
         <h3>Policies</h3>
-        <div class="box" id="policy"><b>Policy check</b><span>The model’s rules, the agent tool’s rules, then Control’s</span></div>
+        <div class="box" id="policy"><b>Policy check</b><span>Control’s policies first, then the other rules</span></div>
       </div>
       <div class="col many">
         <h3>Result</h3>
@@ -71,139 +73,218 @@
       <svg class="wires" aria-hidden="true"></svg>
     </div>
     <div class="wrap">
+      <div class="player" id="play" hidden>
+        <button type="button" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2l10 6-10 6z"/><path class="i-pause" d="M4 2h3v12H4zM9 2h3v12H9z"/></svg></button>
+        <div class="track"><div class="ticks" aria-hidden="true"></div><input type="range" min="0" max="1" step="any" value="0" aria-label="Position in the example"></div>
+      </div>
       <ol class="story" id="story" hidden></ol>
-      <p class="play" id="play" hidden><button type="button" id="pause">Pause</button> <span class="note">Press an event to follow it. The examples are made up.</span></p>
+      <p class="note">Press an event to follow it. The examples are made up.</p>
     </div>
   </section>
 
   <div class="wrap">
     <section class="row" aria-labelledby="rules">
-      <h2 id="rules">Policies guard every step</h2>
-      <p>A policy starts as a decision I made once. Agents read the policies before they act, and report each use. They come on top of the rules built into the model and into the tool the agent runs in. Every layer has to agree.</p>
-      <dl class="rules">
-        <div class="go"><dt>Go ahead</dt><dd>Look things up. File a document. Do routine updates, with a backup first.</dd></div>
-        <div class="ask"><dt>Ask me first</dt><dd>Send mail. Publish. Delete. Change a running system in a new way.</dd></div>
-        <div class="never"><dt>Never</dt><dd>Put a password in code or a message. Work outside its own scope.</dd></div>
-      </dl>
+      <h2 id="rules">Rules that don’t get forgotten</h2>
+      <p>A rule in a text file is easy to forget. As a policy in Control it has an owner, an end date and a record.</p>
+      <p>An action must pass every set of rules. The first set is mine, and I can change it from my phone.</p>
+      <table class="checks">
+        <thead><tr><th scope="col">The agent wants to</th><th scope="col">Policies in Control</th><th scope="col">Rules it reads</th><th scope="col">Tool settings</th><th scope="col">Model’s own rules</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Restart a failed app</th><td class="ln"><i class="yes">pass</i></td><td class="ln"><i class="yes">pass</i></td><td class="ln"><i class="yes">pass</i></td><td class="ln"><i class="yes">pass</i></td><td class="yes"><b>Done</b></td></tr>
+          <tr><th scope="row">Send this mail</th><td class="ln st"><i class="ask">ask</i></td><td><span class="gone">not reached</span></td><td><span class="gone">not reached</span></td><td><span class="gone">not reached</span></td><td class="ask"><b>Asks me</b></td></tr>
+          <tr><th scope="row">Write a password in a log</th><td class="ln st"><i class="no">stop</i></td><td><span class="gone">not reached</span></td><td><span class="gone">not reached</span></td><td><span class="gone">not reached</span></td><td class="no"><b>Stopped</b></td></tr>
+          <tr><th scope="row">Delete the backup folder</th><td class="ln"><i class="yes">pass</i></td><td class="ln"><i class="yes">pass</i></td><td class="ln st"><i class="no">stop</i></td><td><span class="gone">not reached</span></td><td class="no"><b>Stopped</b></td></tr>
+        </tbody>
+      </table>
+      <div class="cases">
+        <fieldset><legend>Choose what the agent wants to do</legend>
+          <input type="radio" name="case" id="case-restart"><label for="case-restart">Restart an app</label>
+          <input type="radio" name="case" id="case-mail" checked><label for="case-mail">Send this mail</label>
+          <input type="radio" name="case" id="case-log"><label for="case-log">Log a password</label>
+          <input type="radio" name="case" id="case-delete"><label for="case-delete">Delete backups</label>
+        </fieldset>
+        <ol class="line for-restart"><li><b>The agent wants to restart a failed app</b></li><li class="yes dot"><b>Policies in Control: pass</b><span>“Restart a failed app once. If it fails again, ask.”</span></li><li><b>Rules it reads: pass</b></li><li><b>Tool settings: pass</b></li><li><b>Model’s own rules: pass</b></li><li class="yes"><b>The app is back</b></li></ol>
+        <ol class="line for-mail"><li><b>The agent wants to send a mail</b></li><li class="ask dot"><b>Policies in Control: ask first</b><span>“No mail goes out without my yes.”</span></li><li><b>A card comes to me</b><span>I read the mail and tap Send.</span></li><li><b>Rules it reads: pass</b></li><li><b>Tool settings: pass</b></li><li><b>Model’s own rules: pass</b></li><li class="yes"><b>The mail is sent</b></li></ol>
+        <ol class="line for-log"><li><b>The agent wants to write a password in a log</b></li><li class="no dot"><b>Policies in Control: stop</b><span>“No password in a card, a log or a commit.”</span></li><li class="no"><b>Nothing is written</b></li></ol>
+        <ol class="line for-delete"><li><b>The agent wants to delete the backup folder</b></li><li><b>Policies in Control: pass</b></li><li><b>Rules it reads: pass</b></li><li class="no dot"><b>Tool settings: stop</b><span>The folder is outside what this agent may change.</span></li><li class="no"><b>The backups stay</b></li></ol>
+      </div>
     </section>
-
   </div>
 
-  <section class="flow" aria-labelledby="parts">
+  <section class="flow" id="parts-section" aria-labelledby="parts">
     <div class="wrap">
       <h2 id="parts">How the parts fit</h2>
-      <p>Every agent is a separate session with its own scope. They run in three places, on different models, and meet only in Control.</p>
-      <div class="routes" id="routes" role="group" aria-label="Follow a request" hidden>
-        <button type="button" data-route="r-alert">A disk fills up</button>
-        <button type="button" data-route="r-mail">A mail arrives</button>
-        <button type="button" data-route="r-idea">I have an idea</button>
-        <button type="button" data-route="r-voice">I ask by voice</button>
-      </div>
-      <ol class="story" id="trace" hidden></ol>
+      <p>Pick a story and follow it through the setup.</p>
+      <div class="picks" id="picks" role="group" aria-label="Stories" hidden></div>
     </div>
-    <div class="arch">
-      <div class="lane six">
-        <h3>Events come in</h3>
-        <div class="boxes">
-          <div class="box" id="p-me"><b>Me</b><span>Phone, computer, voice</span></div>
-          <div class="box" id="p-mail"><b>Mail and calendar</b><span>New mail, visits, deadlines</span></div>
-          <div class="box" id="p-docs"><b>Documents</b><span>Scans in Paperless-ngx</span></div>
-          <div class="box" id="p-chat"><b>Chat</b><span>Discord</span></div>
-          <div class="box" id="p-alerts"><b>Alerts</b><span>Monitoring of every server</span></div>
-          <div class="box" id="p-jobs"><b>Jobs</b><span>Windmill and timers</span></div>
-        </div>
+    <div class="arch" id="arch">
+      <div class="host" id="h-events">
+        <h3>Events</h3>
+        <div class="box" id="m-email"><b>Email</b></div>
+        <div class="box" id="m-calendar"><b>Calendar</b></div>
+        <div class="box" id="m-documents"><b>Documents</b></div>
+        <div class="box" id="m-chat"><b>Chat</b></div>
+        <div class="box" id="m-alerts"><b>Alerts</b></div>
+        <div class="box" id="m-timers"><b>Timers</b></div>
       </div>
-      <p class="link">Each source has its own key, with limited rights</p>
-      <div class="lane six main">
-        <h3>Control, on a home server</h3>
-        <div class="boxes">
-          <div class="box" id="p-api"><b>API and events</b><span>Plain HTTP in. An answer wakes the agent that asked</span></div>
-          <div class="box" id="p-cards"><b>Cards</b><span>Requests, answers, comments</span></div>
-          <div class="box" id="p-policy"><b>Policies</b><span>What needs no asking, and what never happens</span></div>
-          <div class="box" id="p-fleet"><b>Sessions</b><span>Who runs, on what, and how much it uses</span></div>
-          <div class="box" id="p-sched"><b>Schedule</b><span>Jobs, timed checks, calendar</span></div>
-          <div class="box" id="p-pages"><b>Pages</b><span>Reports and small tools</span></div>
-        </div>
+      <div class="box" id="m-me"><b>Me</b><span>Phone or computer</span></div>
+      <div class="host" id="h-control">
+        <h3>Control <span>on a home server</span></h3>
+        <div class="box" id="m-api"><b>Event API</b><span>Every source has its own key</span></div>
+        <div class="box" id="m-schedule"><b>Schedule</b></div>
+        <div class="box" id="m-sessions"><b>Sessions and usage</b></div>
+        <div class="box" id="m-artefacts"><b>Artefacts</b></div>
+        <div class="box" id="m-policies"><b>Policies</b><span>Go ahead, ask first, or never</span></div>
+        <div class="box" id="m-cards"><b>Cards</b><span>The question, the command, a review</span></div>
       </div>
-      <p class="link">Agents pick up work and report back</p>
-      <div class="lane three">
-        <h3>Agents and their models</h3>
-        <div class="boxes">
-          <div class="place">
-            <h4>Always-on sessions</h4><p>On a Mac at home</p>
-          <div class="box" id="p-lead"><b>Coordinator and triage</b><span>Hand each piece of work to one agent</span></div>
-          <div class="box" id="p-spec"><b>Specialists</b><span>Mail, storage, security, home, documents. Each has its own copy of the code</span></div>
-            <div class="model" id="p-m1"><b>Frontier models</b><span>For design, reviews and hard debugging. Routine work with written steps gets a smaller model</span></div>
-          </div>
-          <div class="place">
-            <h4>Local agent</h4><p>On the same Mac, always on</p>
-          <div class="box" id="p-local"><b>Assistant</b><span>Chat, voice, and sorting alerts</span></div>
-          <div class="box" id="p-bulk"><b>Bulk reading</b><span>Long logs and texts, shortened for the others</span></div>
-            <div class="model" id="p-m2"><b>Open-weight model</b><span>Runs on the Mac’s own chip. No cloud model needed</span></div>
-          </div>
-          <div class="place">
-            <h4>Cloud sessions</h4><p>Started for one job, then gone</p>
-          <div class="box" id="p-build"><b>Builders</b><span>Take one task, push one branch</span></div>
-          <div class="box" id="p-test"><b>Testers</b><span>Try each release like a visitor</span></div>
-            <div class="model" id="p-m3"><b>Frontier models</b><span>Several at once, without loading the house</span></div>
-          </div>
-        </div>
+      <div class="host" id="h-mac">
+        <h3>Mac at home <span>always on</span></h3>
+        <div class="box" id="m-triage"><b>Triage</b><span>Picks one agent</span><em>Frontier model</em></div>
+        <div class="box" id="m-local"><b>Local assistant</b><span>Chat, voice, joins alerts</span><em>Open-weight model</em></div>
+        <div class="box" id="m-specialists"><b>Specialists</b><span>Mail, storage, home, papers</span><em>Frontier model</em></div>
       </div>
-      <p class="link">Changes go through a check, or through my tap</p>
-      <div class="lane six">
-        <h3>What they work on</h3>
-        <div class="boxes">
-          <div class="box" id="p-runner"><b>Script runner</b><span>Only listed scripts. Checks before and after</span></div>
-          <div class="box" id="p-servers"><b>Servers and apps</b><span>Virtual machines and containers</span></div>
-          <div class="box" id="p-home"><b>Home</b><span>Home Assistant: lights, heating, sensors</span></div>
-          <div class="box" id="p-disks"><b>Storage</b><span>Network drive and backups</span></div>
-          <div class="box" id="p-tab"><b>Browser</b><span>My own extension shares one tab. Clicks wait for my tap</span></div>
-          <div class="box" id="p-code"><b>Code</b><span>GitHub, with automatic tests</span></div>
-        </div>
+      <div class="host" id="h-cloud">
+        <h3>Cloud <span>one job, then gone</span></h3>
+        <div class="box" id="m-builders"><b>Builders</b><span>One task, one branch</span><em>Frontier model</em></div>
+        <div class="box" id="m-testers"><b>Testers</b><span>Try each release</span><em>Frontier model</em></div>
       </div>
-      <p class="link">What stays when a session ends</p>
-      <div class="lane threeb">
-        <h3>Long-term memory</h3>
-        <div class="boxes">
-          <div class="box" id="p-mongo"><b>MongoDB</b><span>Every request, answer, comment and result</span></div>
-          <div class="box" id="p-git"><b>Git</b><span>Configuration, instructions and the reasons behind them</span></div>
-          <div class="box" id="p-vault"><b>Password vault</b><span>Passwords and keys. Files hold only a reference</span></div>
-        </div>
+      <div class="host low" id="h-work">
+        <h3>What agents work on</h3>
+        <div class="box" id="m-runner"><b>Script runner</b><span>Checks, runs, checks again</span></div>
+        <div class="box" id="m-storage"><b>Storage</b><span>Drive and backups</span></div>
+        <div class="box" id="m-servers"><b>Servers</b><span>Apps and containers</span></div>
+        <div class="box" id="m-home"><b>Home</b><span>Lights, heating, sensors</span></div>
+        <div class="box" id="m-browser"><b>Browser</b><span>A tab I share</span></div>
+        <div class="box" id="m-code"><b>Code</b><span>GitHub and tests</span></div>
       </div>
+      <div class="host low" id="h-memory">
+        <h3>Memory <span>outlives sessions</span></h3>
+        <div class="box" id="m-mongo"><b>MongoDB</b><span>Requests, answers, results</span></div>
+        <div class="box" id="m-git"><b>Git</b><span>Setup and reasons</span></div>
+      </div>
+      <svg class="wires" aria-hidden="true"><defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs></svg>
     </div>
-    <div class="wrap">
-      <p><strong>Memory outlives the model.</strong> A session forgets when it ends. The next one reads the history and carries on, also when another model runs it. The model is a setting per session.</p>
+    <div class="wrap routes">
+      <section class="route" id="r-disk">
+        <h3>A disk fills up</h3>
+        <ol>
+          <li data-at="alerts"><b>Alerts</b><small>Events</small><span>A disk is almost full.</span></li>
+          <li data-at="api"><b>Event API</b><small>Control</small><span>Takes the alert in.</span></li>
+          <li data-at="local"><b>Local assistant</b><small>Mac at home</small><span>Joins ten alerts into one notice.</span></li>
+          <li data-at="specialists"><b>Specialists</b><small>Mac at home</small><span>The Storage agent finds old backup copies to delete.</span></li>
+          <li data-at="policies"><b>Policies</b><small>Control</small><span>Deleting always needs my yes.</span></li>
+          <li data-at="cards"><b>Cards</b><small>Control</small><span>A script card, with a safety review by another agent.</span></li>
+          <li data-at="me"><b>Me</b><small>Phone</small><span>I read the command and tap Run.</span></li>
+          <li data-at="runner"><b>Script runner</b><small>Work</small><span>Checks the disk, runs the script, checks again.</span></li>
+          <li data-at="storage"><b>Storage</b><small>Work</small><span>The space is back.</span></li>
+          <li data-at="mongo"><b>MongoDB</b><small>Memory</small><span>The request, my answer and the output are kept.</span></li>
+        </ol>
+      </section>
+      <section class="route" id="r-mail">
+        <h3>A mail arrives</h3>
+        <ol>
+          <li data-at="email"><b>Email</b><small>Events</small><span>A plumber asks if Thursday suits.</span></li>
+          <li data-at="api"><b>Event API</b><small>Control</small><span>Takes the mail in.</span></li>
+          <li data-at="triage"><b>Triage</b><small>Mac at home</small><span>Picks the Mail agent.</span></li>
+          <li data-at="specialists"><b>Specialists</b><small>Mac at home</small><span>The Mail agent reads it and drafts a reply.</span></li>
+          <li data-at="policies"><b>Policies</b><small>Control</small><span>Sending mail always needs my yes.</span></li>
+          <li data-at="cards"><b>Cards</b><small>Control</small><span>The mail and the draft arrive as one card.</span></li>
+          <li data-at="me"><b>Me</b><small>Phone</small><span>I change a line and tap Send.</span></li>
+          <li data-at="schedule"><b>Schedule</b><small>Control</small><span>The visit is in the calendar.</span></li>
+          <li data-at="mongo"><b>MongoDB</b><small>Memory</small><span>The next mail from this sender starts with this history.</span></li>
+        </ol>
+      </section>
+      <section class="route" id="r-idea">
+        <h3>I have an idea</h3>
+        <ol>
+          <li data-at="me"><b>Me</b><small>Phone</small><span>I type one sentence on my phone.</span></li>
+          <li data-at="api"><b>Event API</b><small>Control</small><span>Takes the idea in.</span></li>
+          <li data-at="triage"><b>Triage</b><small>Mac at home</small><span>Picks the agent that owns the app.</span></li>
+          <li data-at="specialists"><b>Specialists</b><small>Mac at home</small><span>That agent writes a proposal, with pictures of the new screen.</span></li>
+          <li data-at="cards"><b>Cards</b><small>Control</small><span>The proposal waits for my yes.</span></li>
+          <li data-at="builders"><b>Builders</b><small>Cloud</small><span>A cloud session builds it on its own branch.</span></li>
+          <li data-at="code"><b>Code</b><small>Work</small><span>The tests run. A red test goes back to the builder.</span></li>
+          <li data-at="testers"><b>Testers</b><small>Cloud</small><span>Another session tries the release like a visitor.</span></li>
+          <li data-at="servers"><b>Servers</b><small>Work</small><span>The new version goes live, after a backup.</span></li>
+          <li data-at="git"><b>Git</b><small>Memory</small><span>The change and its reason are written down.</span></li>
+        </ol>
+      </section>
+      <section class="route" id="r-voice">
+        <h3>I ask by voice</h3>
+        <ol>
+          <li data-at="me"><b>Me</b><small>Phone</small><span>“Is the garage door shut?”</span></li>
+          <li data-at="local"><b>Local assistant</b><small>Mac at home</small><span>The model on the Mac understands the question.</span></li>
+          <li data-at="home"><b>Home</b><small>Work</small><span>Reads the door sensor.</span></li>
+          <li data-at="me"><b>Me</b><small>Phone</small><span>I hear the answer. Reading needs no card.</span></li>
+        </ol>
+      </section>
+      <section class="route" id="r-hour">
+        <h3>Every hour, by itself</h3>
+        <ol>
+          <li data-at="timers"><b>Timers</b><small>Events</small><span>The hour is up. Nobody has to ask.</span></li>
+          <li data-at="schedule"><b>Schedule</b><small>Control</small><span>Starts the check.</span></li>
+          <li data-at="triage"><b>Triage</b><small>Mac at home</small><span>Looks for requests that were left waiting.</span></li>
+          <li data-at="specialists"><b>Specialists</b><small>Mac at home</small><span>The agent that holds one is told to finish it.</span></li>
+          <li data-at="cards"><b>Cards</b><small>Control</small><span>The card gets its result, or a question for me.</span></li>
+          <li data-at="mongo"><b>MongoDB</b><small>Memory</small><span>The next check starts from here.</span></li>
+        </ol>
+        <p class="more">Other work runs the same way. All day: check that every job ran. Twice a day: one digest instead of many messages. Every week: go through the open work, and close it, plan it or ask.</p>
+      </section>
+      <div class="player" id="run" hidden>
+        <button type="button" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2l10 6-10 6z"/><path class="i-pause" d="M4 2h3v12H4zM9 2h3v12H9z"/></svg></button>
+        <div class="track"><div class="ticks" aria-hidden="true"></div><input type="range" min="0" max="1" step="any" value="0" aria-label="Position in the story"></div>
+      </div>
+      <p class="caption" id="caption" hidden><b>1</b> <span></span></p>
+      <p class="after"><strong>Memory outlives the model.</strong> A session forgets when it ends. The next one reads the history and carries on, also when another model runs it. The model is a setting per session.</p>
       <!-- totals: written by scripts/activity.py -->
       <p class="totals">951 million AI tokens and 3,313 GitHub contributions, to 28 December.</p>
     </div>
-    <template id="r-alert"><p data-at="alerts">A disk is almost full.</p><p data-at="local">Joins ten alerts into one notice.</p><p data-at="spec">The Storage agent finds old backup copies to delete.</p><p data-at="policy">Deleting always needs my yes.</p><p data-at="cards">A script card, with a safety review by another agent.</p><p data-at="me">I read the command and tap Run.</p><p data-at="runner">Checks the disk, runs the script, checks again.</p><p data-at="disks">The space is back.</p><p data-at="mongo">The request, my answer and the output are kept.</p></template>
-    <template id="r-mail"><p data-at="mail">A plumber asks if Thursday suits.</p><p data-at="spec">The Mail agent reads it and drafts a reply.</p><p data-at="policy">Sending mail always needs my yes.</p><p data-at="cards">The mail and the draft arrive as one card.</p><p data-at="me">I change a line and tap Send.</p><p data-at="api">My answer wakes the Mail agent.</p><p data-at="sched">The visit is in the calendar.</p><p data-at="mongo">The next mail from this sender starts with this history.</p></template>
-    <template id="r-idea"><p data-at="me">I type one sentence on my phone.</p><p data-at="lead">Picks the agent that owns the app.</p><p data-at="spec">Writes a proposal, with pictures of the new screen.</p><p data-at="cards">I say yes, or what to change.</p><p data-at="build">A cloud session builds it on its own branch.</p><p data-at="code">The tests run. A red test goes back to the builder.</p><p data-at="servers">The new version goes live, after a backup.</p><p data-at="test">Another session tries the release like a visitor.</p><p data-at="git">The change and its reason are written down.</p></template>
-    <template id="r-voice"><p data-at="me">“Is the garage door shut?”</p><p data-at="local">The model on the Mac understands the question.</p><p data-at="home">Reads the door sensor.</p><p data-at="me">I hear the answer. Reading needs no card.</p></template>
   </section>
 
   <div class="wrap">
     <section class="row" aria-labelledby="links">
-      <h2 id="links">What it connects to</h2>
-      <dl class="skills">
-        <div><dt>Email</dt><dd>Agents draft replies. I edit and send them from the card.</dd></div>
-        <div><dt>Calendar</dt><dd>Checks, deadlines and maintenance times show up beside my own events.</dd></div>
-        <div><dt>Documents</dt><dd>Paperless-ngx keeps the scans. An agent looks after tags and types.</dd></div>
-        <div><dt>Jobs</dt><dd>Windmill runs checks and reports on a schedule.</dd></div>
-        <div><dt>Chat</dt><dd>Discord gets alerts and updates. Lark adds its calendar.</dd></div>
-        <div><dt>Browser</dt><dd>My own web extension lets an agent read a tab I share. Its clicks wait for my tap.</dd></div>
-        <div><dt>Pages</dt><dd>Agents publish reports and small tools as web pages, and I comment on them there.</dd></div>
-      </dl>
+      <h2 id="links">Integrations</h2>
+      <p>Choose one to see what it is used for.</p>
+      <fieldset class="apps" id="apps">
+        <legend>Apps and services</legend>
+        <label><input type="radio" name="app" value="icloud" disabled><i class="logo icloud"></i><span><b>iCloud</b> <small>Mail, calendar</small></span></label>
+        <label><input type="radio" name="app" value="outlook" checked disabled><i class="logo outlook"></i><span><b>Outlook</b> <small>Mail, calendar</small></span></label>
+        <label><input type="radio" name="app" value="lark" disabled><i class="logo lark"></i><span><b>Lark</b> <small>Calendar</small></span></label>
+        <label><input type="radio" name="app" value="discord" disabled><i class="logo discord"></i><span><b>Discord</b> <small>Chat</small></span></label>
+        <label><input type="radio" name="app" value="paperless" disabled><i class="logo paperless"></i><span><b>Paperless-ngx</b> <small>Documents</small></span></label>
+        <label><input type="radio" name="app" value="windmill" disabled><i class="logo windmill"></i><span><b>Windmill</b> <small>Jobs</small></span></label>
+        <label><input type="radio" name="app" value="home-assistant" disabled><i class="logo home-assistant"></i><span><b>Home Assistant</b> <small>Home</small></span></label>
+        <label><input type="radio" name="app" value="github" disabled><i class="logo github"></i><span><b>GitHub</b> <small>Code</small></span></label>
+        <label><input type="radio" name="app" value="donetick" disabled><i class="logo donetick"></i><span><b>Donetick</b> <small>Tasks</small></span></label>
+        <label><input type="radio" name="app" value="1password" disabled><i class="logo p1password"></i><span><b>1Password</b> <small>Passwords</small></span></label>
+        <label><input type="radio" name="app" value="mongodb" disabled><i class="logo mongodb"></i><span><b>MongoDB</b> <small>Memory</small></span></label>
+        <label><input type="radio" name="app" value="chrome" disabled><i class="logo chrome"></i><span><b>Chrome</b> <small>Browser</small></span></label>
+      </fieldset>
+      <div class="uses" aria-live="polite">
+        <div id="uses-icloud"><h3>iCloud</h3><ul><li>New mail in the inbox is read and sorted by an agent.</li><li>A mail I send to myself for Control becomes a request.</li><li>Control writes its own dates into a calendar, so they show on my phone.</li></ul></div>
+        <div id="uses-outlook"><h3>Outlook</h3><ul><li>An agent reads new mail and sorts it.</li><li>A reply comes to me as a card. It goes out only when I tap Send.</li><li>My events show up in Control’s calendar.</li><li>Control writes its own dates into a calendar I pick.</li></ul></div>
+        <div id="uses-lark"><h3>Lark</h3><ul><li>Events from a Lark calendar show up in Control’s calendar, next to the others.</li></ul></div>
+        <div id="uses-discord"><h3>Discord</h3><ul><li>Alerts arrive in one channel, joined when they belong together.</li><li>Updates about finished work arrive in another.</li><li>When a card waits for me, a message links to it.</li></ul></div>
+        <div id="uses-paperless"><h3>Paperless-ngx</h3><ul><li>Scanned papers land here.</li><li>An agent adds the tags, the sender and the date.</li><li>Agents look up old papers when they need a fact.</li></ul></div>
+        <div id="uses-windmill"><h3>Windmill</h3><ul><li>Runs scheduled checks and reports.</li><li>A job that fails raises an alert, and an agent looks at it.</li></ul></div>
+        <div id="uses-home-assistant"><h3>Home Assistant</h3><ul><li>Agents read sensors to answer a question.</li><li>I ask by voice, and the model at home answers.</li><li>Bigger changes to the house come to me as a card.</li></ul></div>
+        <div id="uses-github"><h3>GitHub</h3><ul><li>Every change is a branch with its own tests.</li><li>A red test goes back to the agent that wrote it.</li><li>The setup and the reasons behind it are kept here.</li></ul></div>
+        <div id="uses-donetick"><h3>Donetick</h3><ul><li>Every piece of work has a task before it starts.</li><li>My answers in Control are written on the task.</li><li>An agent marks what it is changing, so two never change the same thing.</li></ul></div>
+        <div id="uses-1password"><h3>1Password</h3><ul><li>Passwords live here, never in a card, a log or the code.</li><li>An agent that needs to save one asks first. The card shows the name, not the password.</li></ul></div>
+        <div id="uses-mongodb"><h3>MongoDB</h3><ul><li>Keeps every request, answer and result.</li><li>A new session reads the history here before it starts.</li></ul></div>
+        <div id="uses-chrome"><h3>Chrome</h3><ul><li>Agents work in tabs I share, through my own extension.</li><li>Control shows what the agent sees. I can pause or stop it.</li></ul></div>
+      </div>
     </section>
 
-    <section class="row" aria-labelledby="routine">
-      <h2 id="routine">Routine work runs by itself</h2>
-      <dl class="skills">
-        <div><dt>All day</dt><dd>Check that every job ran, and wake an agent when one didn't.</dd></div>
-        <div><dt>Every hour</dt><dd>Find requests that were left waiting.</dd></div>
-        <div><dt>Twice a day</dt><dd>Send me one digest instead of many messages.</dd></div>
-        <div><dt>Every week</dt><dd>Go through the open work: close it, plan it or ask.</dd></div>
-      </dl>
+    <section class="row built" aria-labelledby="built">
+      <h2 id="built">What I built around it</h2>
+      <h3>A browser extension</h3>
+      <p>I share a group of tabs, and an agent works only there. Control shows me the page as the agent sees it, with its next click outlined.</p>
+      <p>Each site is set to read only, ask first, or automatic. It never fills in passwords or card numbers.</p>
+      <picture><source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="img/live-dark.webp" width="1149" height="710"><source media="(max-width: 40rem)" srcset="img/live-light.webp" width="1149" height="710"><source media="(prefers-color-scheme: dark)" srcset="img/browser-dark.webp"><img src="img/browser-light.webp" width="1740" height="1122" loading="lazy" alt="Control’s browser window. A library page as the agent sees it, with the button Renew all three outlined, beside the list of sites and what an agent may do on each."></picture>
+      <h3>Artefacts</h3>
+      <p>Agents publish reports, plans and small tools as pages. I open them, comment on them, and share the ones I choose.</p>
+      <picture><source media="(prefers-color-scheme: dark)" srcset="img/artefacts-dark.webp"><img src="img/artefacts-light.webp" width="1920" height="1290" loading="lazy" alt="Control’s Artefacts page: four pages made by an agent, and one of them open, a chart of the power used each month."></picture>
     </section>
 
     <section class="row" aria-labelledby="text">

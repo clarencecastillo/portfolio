@@ -1,11 +1,9 @@
 // The event diagram: draws the lines between the boxes, then follows one made-up event at a time.
 {
   const find = (id) => document.getElementById(id);
-  const map = document.querySelector(".map"), wires = map.querySelector(".wires");
-  const events = [...map.querySelectorAll("button")], story = find("story"), pause = find("pause");
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const names = ["Event", "Triage", "Agent", "Policy", "Result"];
-  let current = events[0], shown = 0, timer, playing = false;
+  const map = document.querySelector(".map"), wires = map.querySelector(".wires"), story = find("story");
+  const events = [...map.querySelectorAll("button")], names = ["Event", "Triage", "Agent", "Policy", "Result"];
+  let current = events[0], touched = false, starts = [], parts = [], lit = [];
 
   const boxes = (event) => [event, find("triage"), find(`to-${event.dataset.to}`), find("policy"), find(`end-${event.dataset.end}`)];
 
@@ -22,6 +20,7 @@
     path.setAttribute("pathLength", "1");
     path.setAttribute("class", className);
     wires.append(path);
+    return path;
   }
 
   function draw() {
@@ -33,85 +32,78 @@
     }
     for (const end of map.querySelectorAll("[id^=end-]")) line(find("policy"), end, "");
     const path = boxes(current);
-    for (let i = 1; i < shown; i++) line(path[i - 1], path[i], "lit");
+    lit = path.slice(1).map((box, i) => line(path[i], box, "lit"));
+    if (starts.length) show(shown);
   }
 
   // What the agent looks up before it works, and the layers of the policy check.
   function details(at) {
     if (at === 2) return current.dataset.prep.split("|");
-    if (at === 3) return ["Rules of the model provider: fine", "Rules of the tool the agent runs in: fine", `Control’s policies: ${current.dataset.end === "ask" ? "ask first" : "go ahead"}`];
+    if (at === 3) return [`Control’s policies: ${current.dataset.end === "ask" ? "ask first" : "go ahead"}`, "Rules it reads and tool settings: fine", "Model’s own rules: fine"];
     return [];
   }
 
-  function step() {
-    const path = boxes(current), [what, why, work, rule] = current.dataset.story.split("|");
-    const agent = path[2].querySelector("b").textContent;
-    const texts = [what, `${agent}: ${why}`, work, rule, current.dataset.end === "ask" ? "One card on my phone" : "Done, with a report"];
-    if (shown) line(path[shown - 1], path[shown], "lit");
-    path[shown].classList.add("on");
-    const item = document.createElement("li"), name = document.createElement("b"), text = document.createElement("span");
-    name.textContent = names[shown];
-    text.textContent = texts[shown];
-    item.append(name, text);
-    const more = details(shown);
-    if (more.length) {
-      const list = document.createElement("ul");
-      for (const line of more) list.append(Object.assign(document.createElement("li"), { textContent: line }));
-      item.append(list);
-    }
-    story.append(item);
-    shown++;
+  let shown = 0;
+  function show(time) {
+    shown = time;
+    const path = boxes(current);
+    starts.forEach((start, i) => {
+      path[i].classList.toggle("on", time >= start);
+      if (i) lit[i - 1].classList.toggle("go", time >= start);
+    });
+    for (const [start, item] of parts) item.classList.toggle("go", time >= start);
   }
 
-  function start(event) {
-    clearTimeout(timer);
+  function load(event) {
     for (const box of map.querySelectorAll(".on")) box.classList.remove("on");
     for (const box of events) box.setAttribute("aria-pressed", box === event);
     current = event;
-    shown = 0;
-    story.replaceChildren();
+    const [what, why, work, rule] = event.dataset.story.split("|");
+    const agent = boxes(event)[2].querySelector("b").textContent;
+    const texts = [what, `${agent}: ${why}`, work, rule, event.dataset.end === "ask" ? "One card on my phone" : "Done, with a report"];
+    let time = 0;
+    starts = []; parts = [];
+    story.replaceChildren(...texts.map((words, i) => {
+      const item = document.createElement("li"), name = document.createElement("b"), text = document.createElement("span");
+      name.textContent = names[i];
+      text.textContent = words;
+      item.append(name, text);
+      starts.push(time);
+      parts.push([time, item]);
+      const more = details(i);
+      if (more.length) {
+        const list = document.createElement("ul");
+        more.forEach((words, j) => {
+          const entry = Object.assign(document.createElement("li"), { textContent: words });
+          parts.push([time + 700 * (j + 1), entry]);
+          list.append(entry);
+        });
+        item.append(list);
+      }
+      time += 1300 + 700 * more.length;
+      return item;
+    }));
     draw();
-    if (still.matches) while (shown < names.length) step();
-    else next();
+    control.load(starts, texts, time + 900);
   }
 
-  function next() {
-    if (shown < names.length) {
-      step();
-      timer = setTimeout(next, 900 + 450 * details(shown - 1).length);
-    } else if (playing) {
-      timer = setTimeout(() => start(events[(events.indexOf(current) + 1) % events.length]), 2200);
-    }
-  }
-
-  function play(on) {
-    playing = on;
-    pause.textContent = on ? "Pause" : "Play";
-  }
-
+  const control = player(find("play"), show, () => {
+    if (touched) return;
+    load(events[(events.indexOf(current) + 1) % events.length]);
+    control.play();
+  });
+  for (const type of ["pointerdown", "keydown", "input"]) find("play").addEventListener(type, () => { touched = true; });
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   for (const event of events) {
     event.disabled = false;
     event.addEventListener("click", () => {
-      play(false);
-      story.setAttribute("aria-live", "polite");
-      start(event);
+      touched = true;
+      load(event);
+      if (still.matches) control.end(); else control.play();
     });
   }
-  pause.addEventListener("click", () => {
-    play(!playing);
-    clearTimeout(timer);
-    story.removeAttribute("aria-live");
-    if (playing) shown < names.length ? next() : start(events[(events.indexOf(current) + 1) % events.length]);
-  });
-  story.hidden = find("play").hidden = false;
-  pause.hidden = still.matches;
+  story.hidden = false;
+  load(current);
   new ResizeObserver(draw).observe(map);
-  if (still.matches) start(current);
-  else new IntersectionObserver((entries, watcher) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    watcher.disconnect();
-    if (shown) return;
-    play(true);
-    start(current);
-  }, { threshold: 0.3 }).observe(map);
+  whenSeen(map, () => { if (!touched) control.play(); }, () => control.end());
 }

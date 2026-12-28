@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs every card of the inbox copy to its end, at three widths, light and dark, under the page's own content policy.
+"""Runs every card of the demo to its end and presses every control on its other pages, at four widths, light and dark, under the page's own content policy.
 
     python3 scripts/app_check.py SITE_DIR [OUT_DIR]     SITE_DIR holds control/app/. Needs Playwright and Chromium.
 """
@@ -7,7 +7,8 @@ import functools, http.server, sys, tempfile, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-SIZES = ((320, 640), (390, 844), (1280, 800))
+SIZES = ((320, 640), (390, 844), (768, 1024), (1280, 800))
+PAGES = ("home", "fleet", "jobs", "artefacts", "stats", "projects", "calendar", "policies")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -135,9 +136,12 @@ class Run:
         if s.phone: s.click(".search-btn")
         s.g.locator(".search").fill("tap"); s.tick(); s.want("search finds the mail", s.g.locator("#list .card").count() == 1 and s.has("#item-3")); s.shot("31-search"); s.g.locator(".search").fill("zzz"); s.tick(); s.want("no match text", "Nothing matches" in s.text("#list")); s.g.locator(".search").fill(""); s.tick()
         if s.phone: s.click(".search-btn"); s.click(".filter-fab"); s.shot("32-filters")
+        elif s.w < 1024: s.click(".filters-btn"); s.shot("32-filters")
         s.g.locator("[name=kind]").select_option("choice"); s.tick(); s.want("kind filter", s.has("#item-1") and not s.has("#item-3")); s.g.locator("[name=kind]").select_option(""); s.g.locator("[name=agent]").select_option("Mail agent"); s.tick(); s.want("agent filter", s.has("#item-3") and not s.has("#item-1")); s.g.locator("[name=agent]").select_option(""); s.g.locator("[name=sort]").select_option("oldest"); s.tick(); s.want("sort", s.g.locator("#list .card").first.get_attribute("id") == "item-1")
-        if s.phone: s.click("#clear"); s.click("[data-act=next]"); s.click("[data-act=next]"); s.click("[data-act=prev]"); s.click("[popovertarget=drawer]"); s.want("pages drawer", s.g.locator("#drawer").is_visible()); s.shot("33-drawer"); s.click("#drawer >> text=Fleet"); s.want("other pages say so", "only the Inbox" in s.text("#note")); s.adv(4200)
-        else: s.click("header nav >> text=Fleet"); s.want("other pages say so", "only the Inbox" in s.text("#note")); s.adv(4200); s.click(".st-hints [data-act=keys]"); s.want("keys window", s.g.locator("#keys").is_visible()); s.shot("33-keys"); s.click("#keys [data-shut]"); s.g.locator("[name=sort]").select_option("")
+        if s.phone: s.click("#clear"); s.click("[data-act=next]"); s.click("[data-act=next]"); s.click("[data-act=prev]"); s.click("[popovertarget=drawer]"); s.want("pages drawer", s.g.locator("#drawer").is_visible()); s.shot("33-drawer"); s.go("fleet", False); s.go("inbox")
+        else:
+            if s.w < 1024: s.click("#filter-sheet [data-shut]")
+            s.go("fleet"); s.go("inbox"); s.click(".st-hints [data-act=keys]"); s.want("keys window", s.g.locator("#keys").is_visible()); s.shot("33-keys"); s.click("#keys [data-shut]"); s.g.locator("[name=sort]").select_option("")
         s.click(".user-btn"); s.shot("34-theme"); bg = lambda: s.g.evaluate("getComputedStyle(document.body).backgroundColor"); s.click("[data-theme-v=dark]"); d = bg(); s.click("[data-theme-v=light]"); s.want("theme changes", bg() != d); s.click("[data-theme-v=system]"); s.g.keyboard.press("Escape"); s.tick()
         s.click(f"{z(4)} .copy-btn") if not s.phone else None; s.again()
         s.g.set_viewport_size({"width": 1280 if s.phone else 390, "height": 800}); s.g.wait_for_timeout(50); s.tick(); s.g.set_viewport_size({"width": s.w, "height": 800}); s.g.wait_for_timeout(50); s.tick()
@@ -164,24 +168,68 @@ class Run:
         if not s.phone: K.press("/"); s.want("/ goes to search", g.evaluate("document.activeElement.name") == "q"); g.evaluate("document.activeElement.blur()")
         K.press("a"); s.tick(); s.want("A approves", "Approved" in s.text("#toast")); s.adv(9600); K.press("j"); s.tick(); K.press("2"); s.tick(); s.want("2 answers", "Keep it private" in s.text("#toast")); s.adv(9600); s.again()
 
+    # ---- the other pages
+    def go(s, page, drawer=True):
+        if s.phone and drawer: s.click("[popovertarget=drawer]")
+        s.click(f"{'#drawer' if s.phone else 'header nav'} [data-page={page}]")
+        s.want(f"{page}: page opens", s.g.locator("body").get_attribute("data-page") == page and s.g.locator("#inbox").is_visible() == (page == "inbox") and s.g.locator("#page").is_visible() == (page != "inbox"))
+        s.want(f"{page}: marked in the menu", s.g.locator("nav [aria-current=page]").get_attribute("data-page") == page)
+        if s.phone: s.want(f"{page}: menu shuts", not s.g.locator("#drawer").is_visible())
+
+    def shut(s):
+        if s.g.locator("dialog[open]").count(): s.g.keyboard.press("Escape"); s.tick(); s.want("window shuts", not s.g.locator("dialog[open]").count())
+
+    def every(s, page):
+        """Presses each control of a page once, with a fresh page for each, and the controls of any window it opens."""
+        def keys(root): return s.g.locator(root).evaluate_all("l => l.filter(e => e.checkVisibility() && !e.disabled && !e.matches('input, select')).map(e => [e.dataset.t, e.dataset.v ?? null])")
+        def one(root, t, v): return s.g.locator(f"{root} [data-t='{t}']" + ("" if v is None else f"[data-v='{v}']") + ":visible").first
+        seen = set()
+        for t, v in keys("#page [data-t]"):
+            if (t, v) in seen or t in ("day", "pickday") and len([k for k in seen if k[0] == t]) > 2: continue
+            seen.add((t, v)); one("#page", t, v).click(); s.tick(); s.done.append(f"{page}: {t} {v}")
+            if s.g.locator("#tsheet[open]").count():
+                for u, w in keys("#tsheet [data-t]"):
+                    if not s.g.locator("#tsheet[open]").count(): one("#page", t, v).click(); s.tick()
+                    if one("#tsheet", u, w).count(): one("#tsheet", u, w).click(); s.tick(); s.done.append(f"{page}: {t} {v}: {u} {w}")
+                    if s.g.locator("body").get_attribute("data-page") != page: s.shut(); s.go(page)
+            s.shut(); s.adv(3000)
+            if s.g.locator("body").get_attribute("data-page") != page: s.go(page)
+            s.click("[data-act=again]"); s.adv(600)
+        s.want(f"{page}: has controls", len(seen) > 0)
+
+    def pages(s):
+        g, box = s.g, "#tsheet" if s.phone else "#page"
+        for page in PAGES:
+            s.go(page); s.shot(f"50-{page}"); s.want(f"{page}: not empty", len(s.text("#page")) > 80)
+            s.every(page)
+        s.go("fleet"); s.click("#page [data-t=row]"); s.shot("51-agent"); s.click(f"{box} [data-t=ftab][data-v=chat]")
+        g.locator("#say").fill("How far are you?"); g.keyboard.press("Enter"); s.tick(); s.adv(1800); s.want("chat: the agent answers", "How far are you?" in s.text(box) and any(x in s.text(box) for x in ("Got it", "Noted"))); s.shot("52-chat"); s.shut()
+        s.go("home"); g.locator("#ask").fill("Is the storage full?"); g.locator("#ask").press("Enter"); s.adv(3000); s.want("ask box: an answer names the agent", "Storage has it" in s.text("body")); s.shot("53-ask"); s.click("[data-act=again]")
+        if not s.phone:
+            s.go("fleet"); n = g.locator("#page .t-table tbody th button").count(); g.locator("#page .t-find input").fill("mail"); s.tick(); s.want("fleet: search", 0 < g.locator("#page .t-table tbody th button").count() < n); g.locator("#page .t-find input").fill(""); s.tick(); g.locator("h1").first.evaluate("e => document.activeElement.blur()")
+            a = g.locator("#page").inner_html(); g.keyboard.press("j"); s.tick(); s.want("J: next row", g.locator("#page").inner_html() != a); g.keyboard.press("k"); s.tick()
+            g.keyboard.press("/"); s.want("/: search", g.evaluate("document.activeElement.matches('.t-find input')"))
+            s.go("calendar"); a = s.text("#page .t-calh h2"); g.keyboard.press("j"); s.tick(); s.want("J: next month", s.text("#page .t-calh h2") != a); g.keyboard.press("t"); s.tick(); s.want("T: today", s.text("#page .t-calh h2") == a)
+        s.click("[data-act=again]"); s.go("inbox"); s.want("inbox is back", g.locator("#list .card").count() == 4)
+
     def close(s):
         s.c.close()
 
 
 def main(site, out=None, hook=None, end=None):
-    base, bad, done = serve(site), [], []
+    base, bad, done, seen = serve(site), [], [], 0
     with sync_playwright() as p:
         b = p.chromium.launch()
         for w, h in SIZES:
             for scheme in ("light", "dark"):
-                for flow in ("cards", "tools", "keyboard"):
+                for flow in ("cards", "tools", "keyboard", "pages"):
                     r = Run(b, base, w, h, scheme, out, bad, done, hook, "no-preference" if scheme == "dark" and flow == "cards" else "reduce")
                     try: getattr(r, flow)()
                     except Exception as e:
                         bad.append(f"{r.at} {flow}: stopped: {str(e)[:500]}")
                         if out: r.g.screenshot(path=f"{out}/STOP-{w}-{scheme}-{flow}.png")
                     if end: end(r.g)
-                    r.close(); print(w, scheme, flow, "problems so far:", len(bad), flush=True)
+                    r.close(); print(w, scheme, flow, "problems so far:", len(bad), *bad[seen:], sep="\n  " if len(bad) > seen else " ", flush=True); seen = len(bad)
         g = b.new_context(java_script_enabled=False).new_page(); g.goto(base + "/control/app/"); done.append("noscript"); "needs JavaScript" in g.locator("noscript").inner_text() or bad.append("noscript text")
         if out: g.screenshot(path=f"{out}/noscript.png")
         for w in (320, 390, 1240):

@@ -50,6 +50,7 @@ const ago = (t, long) => { const m = Math.floor((Date.now() - t) / 60000); retur
 const log = (i, t) => i.hist.push([Date.now(), t]);
 const opened = i => i.status === "open" && !i.pend;
 const isPhone = () => narrow.matches;
+const noSide = matchMedia("(max-width: 1279.98px)");  // no room for the side window: the script shows in the card
 
 /* ---------- parts, with the markup of the app ---------- */
 const abox = n => `<span class="abox"><i class="wdot off" role="img" aria-label="agent"></i><span class="sess">${esc(n)}</span></span>`;
@@ -97,10 +98,11 @@ const opt = (i, k, label, cls = "", extra = "") => { const need = k === 3, off =
   return `<button type="button" class="${cls}" data-act="answer" data-id="${i.id}" data-k="${k}"${label.includes("rec-star") ? " data-acc" : ""}${need ? ` data-needs-note aria-disabled="${off}"` : ""}>${label}${extra}</button>`; };
 const needNote = `<p class="hint need-note" hidden role="status">Other needs a note: say what instead.</p>`;
 const acts = i => `<div class="card-actions">${icons(i, "row")}</div>`;
+const inCard = i => safety(i) + `<div class="script-meta"><p class="script-runs-on">runs on the storage server as you</p>${scriptSteps()}<p class="opwrite-meta">${DIGEST}</p><p class="runner-line online">runner online · last seen 9 s ago</p></div>`;
 function answerForm(i, phone) {
   if (i.kind === "mail") return `<form class="mail-ctrls"><div class="buttons mail-btns btn-grid halves">${opt(i, 1, "Send", "primary span-all")}${opt(i, 2, "Discard")}${opt(i, 3, "Other")}</div>
     <p class="mail-all">Nothing leaves until you tap Send.</p>${noteBox(i)}${needNote}</form>${acts(i)}`;
-  if (i.kind === "script") return `<form class="answer">${phone ? safety(i) + `<div class="script-meta"><p class="script-runs-on">runs on the storage server as you</p>${scriptSteps()}<p class="opwrite-meta">${DIGEST}</p><p class="runner-line online">runner online · last seen 9 s ago</p></div>` : ""}
+  if (i.kind === "script") return `<form class="answer">${phone ? inCard(i) : ""}
     <div class="script-result" data-state="proposed"><p class="script-last-check" data-ok="1">${i.preBusy ? `<span>Pre-check running…</span>` : `${ic("check", "sm")}<span>Pre-check passed ${ago(i.preAt || i.at, 1)}</span>`}</p>
     <details class="script-out" data-open="pre${i.id}"${S.open["pre" + i.id] ? " open" : ""}><summary>Pre-check output</summary>${pre(PRE, "pre-check output")}</details></div>
     <div class="buttons btn-grid">${opt(i, 1, "Run", "primary with-detail span-all", "<small>pre-check runs first; the script only if it passes</small>")}${opt(i, 2, "Decline")}<button type="button" class="script-recheck with-detail" data-act="precheck" data-id="${i.id}"${i.preBusy ? " disabled" : ""}>Re-check<small>pre-check only; never runs the script</small></button></div>
@@ -113,7 +115,7 @@ function answered(i, phone) {
   if (i.status === "parked") return `<div class="answered"><p>Parked ${ago(i.parkAt, 1)}; it doesn't block anyone meanwhile.${i.until ? ` Back ${i.until}.` : ""}</p></div><div class="state-actions"><div class="buttons btn-grid"><button type="button" class="unpark" data-act="unpark" data-id="${i.id}" data-k="1">Bring back</button></div>${acts(i)}</div>`;
   if (i.status === "closed") return `<div class="answered"><p>Closed without an answer ${ago(i.ansAt, 1)}.</p></div>`;
   return `<div class="answered">${phone && i.kind === "script" ? safety(i) : ""}<div class="ans"><b>${esc(i.ans)}</b>${i.note ? ` · “${esc(i.note)}”` : ""} · owner · <time>${ago(i.ansAt, 1)}</time></div>
-    ${i.run ? `<p class="script-state" data-state="${i.run === "ran" ? "claimed" : i.run}">${runChip(i)}</p>${phone ? evid(i).map(([m, t]) => `<details class="evidence" data-open="${m}"${S.open[m] ? " open" : ""}><summary>${m}</summary>${pre(t, m)}</details>`).join("") : ""}` : ""}
+    ${i.run ? `<p class="script-state" data-state="${i.run === "ran" ? "claimed" : i.run}">${runChip(i)}</p>${phone || noSide.matches ? evid(i).map(([m, t]) => `<details class="evidence" data-open="${m}"${S.open[m] ? " open" : ""}><summary>${m}</summary>${pre(t, m)}</details>`).join("") : ""}` : ""}
     ${i.outcome ? `<div class="outcome"><div class="mdp"><b>What I did with your answer:</b> ${esc(i.outcome)}</div>${rate("o" + i.id, i.agent, "Rate this result")}</div>` : ""}</div>`;
 }
 const answerPart = (i, phone) => opened(i) ? answerForm(i, phone) : answered(i, phone);
@@ -158,7 +160,7 @@ function pane(i) {
     <header class="dhead"><p class="dtags"><span class="kind">${KIND[i.kind]}</span>${i.kind === "script" ? `<span class="risk r-medium">${ic("shield", "sm")}Medium</span>` : ""}<b class="cid">${ref(i)}</b>${chips(i)}<span class="dicons">${icons(i, "head")}</span></p>
     <h1 tabindex="-1">${esc(i.title)}</h1>${i.pend && i.pend.op === "answer" ? `<div class="dcw">${steps(["Sent", "Picked up", "Working"], 0)}</div>` : i.busy ? `<div class="dcw">${steps(["Sent", "Picked up", "Working"], i.busy)}</div>` : ""}
     <p class="dmeta"><span class="agn dabox">${abox(i.agent)}</span> · asked <time>${ago(i.at, 1)}</time>${i.waiting ? " · " + waitMark(i) : ""} · <button type="button" class="link ic-only copy-link" data-act="link" data-id="${i.id}" aria-label="Copy link to ${ref(i)}">${ic("link", "sm")}</button></p>${update(i)}</header>
-    <div class="dgrid"><div class="dmain"><section class="dbody">${para(i)}${i.mail ? mailPart(i) : ""}</section>${rate("i" + i.id, i.agent, "Rate this item")}${comments(i)}</div>
+    <div class="dgrid"><div class="dmain"><section class="dbody">${para(i)}${i.mail ? mailPart(i) : ""}${i.kind === "script" && noSide.matches ? inCard(i) : ""}</section>${rate("i" + i.id, i.agent, "Rate this item")}${comments(i)}</div>
     <aside class="dside"><section class="dhistory-s"><details class="dhistory" data-open="h${i.id}"${full ? " open" : ""}><summary><span class="ic-chev" aria-hidden="true"></span><h2>History · <span class="dh-n">${h.length}</span></h2></summary><ol class="timeline">${h.map(li).join("")}</ol></details>${full ? "" : `<ol class="timeline dh-peek">${li(h[h.length - 1])}</ol>`}</section></aside></div>
     ${i.kind === "script" ? swin(i) : ""}<section class="danswer"><h2>${opened(i) ? "Your answer" : "Answer"}</h2>${answerPart(i)}</section></div>`;
 }
@@ -218,6 +220,7 @@ function render() {
   hints(i); floating(); toast(); tick();
 }
 function hints(i) {
+  if (document.body.dataset.page !== "inbox") return;
   const o = i && opened(i), h = (a, k, t) => `<button type="button" data-act="${a}" data-id="${i ? i.id : ""}">${k.map(x => `<kbd class="hk">${x}</kbd>`).join("")}${t}</button>`;
   put(".st-hints", (o ? (i.id < 3 ? `<span><kbd class="hk">A</kbd>accept</span>` : "") + h("park", ["P"], "park") : "") + (i ? h("menukey", ["M"], "menu") + h("link", ["L"], "copy link") + h("compose", ["C"], "comment") : "") + h("next", ["J", "K"], "next card") + h("keys", ["?"], "all keys"));
 }
@@ -309,9 +312,8 @@ const act = {
   undo: (_, b) => { const l = b.dataset.id === "all" ? S.items.filter(i => i.pend) : [item(b.dataset.id)]; l.forEach(i => { i.pend = null; }); note(l.length > 1 ? `Undone: ${l.length} actions` : `Undone: ${ref(l[0])} is as it was`); render(); if (!S.items.some(i => i.pend)) backFocus(); },
   undolast: () => { const p = S.items.filter(i => i.pend).sort((a, b) => b.pend.at - a.pend.at)[0]; if (p) { p.pend = null; note(`Undone: ${ref(p)} is as it was`); } else { const l = S.acts.pop(); if (l) { l[1](); note("Undone: " + l[0]); } else note("Nothing to undo"); } render(); },
   open: i => { S.sel = i.id; render(); }, next: () => step(1), prev: () => step(-1), menukey: i => openMenu(i), keys: () => $("#keys").showModal(), search: () => { const o = document.documentElement.classList.toggle("searching"); window.scrollTo(0, 0); if (o) $(".search").focus(); else { S.q = $(".search").value = ""; render(); } }, filter: () => $("#filter-sheet").showModal(),
-  other: () => { const d = $("#drawer"); if (d.matches(":popover-open")) d.hidePopover(); note("This demo has only the Inbox"); },
-  inbox: () => { const d = $("#drawer"); if (d.matches(":popover-open")) d.hidePopover(); },
-  again: () => { gen++; S = fresh(); if (!isPhone()) S.sel = 4; $("#filters").reset(); $$("dialog[open]").forEach(d => d.close()); Object.keys(last).forEach(k => { if (k !== "#toast") delete last[k]; }); paneFor = null; render(); window.scrollTo(0, 0); note("Started again: four cards wait for you"); }
+  page: (_, b) => window.tabs.go(b.dataset.page),
+  again: () => { gen++; S = fresh(); if (!isPhone()) S.sel = 4; $("#filters").reset(); $$("dialog[open]").forEach(d => d.close()); Object.keys(last).forEach(k => { if (k !== "#toast") delete last[k]; }); paneFor = null; render(); window.tabs.reset(); window.scrollTo(0, 0); note("Started again: four cards wait for you"); }
 };
 
 /* ---------- the menu and its sheets: one popover, filled for the card it opens on ---------- */
@@ -372,7 +374,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && (S.compose || S.replyTo)) { act.fold(); return; }
   const f = e.target.closest("input, textarea, select");
   if (f && f.closest(".comment-form") && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.form.requestSubmit(); return; }
-  if (f || e.metaKey || e.ctrlKey || e.altKey || menuOpen || $("dialog[open]:modal") || $("[popover]:popover-open:not(.toast)")) return;
+  if (document.body.dataset.page !== "inbox" || f || e.metaKey || e.ctrlKey || e.altKey || menuOpen || $("dialog[open]:modal") || $("[popover]:popover-open:not(.toast)")) return;
   const i = S.sel && item(S.sel), k = e.key.toLowerCase();
   if (k === "j" || k === "k") step(k === "j" ? 1 : -1); else if (k === "?") act.keys(); else if (k === "/" && !isPhone()) $(".search").focus();
   else if (!i) return; else if (/^[1-3]$/.test(k)) { if (i.opts[k]) answer(i, +k); if (i.status === "parked" && k === "1" && !i.pend) act.unpark(i); }
@@ -381,9 +383,10 @@ document.addEventListener("keydown", e => {
 });
 function theme(v) { const r = document.documentElement; if (v === "system") r.removeAttribute("data-theme"); else r.dataset.theme = v; $$("[data-theme-v]").forEach(b => { if (b.dataset.themeV === v) b.setAttribute("aria-pressed", "true"); else b.removeAttribute("aria-pressed"); }); }
 const wide = () => { document.documentElement.classList.toggle("kc-card", !isPhone()); if (!isPhone()) { S.compose = null; if (!S.sel) S.sel = shown()[0] ? shown()[0].id : null; } Object.keys(last).forEach(k => { if (k !== "#toast") delete last[k]; }); render(); };
-narrow.addEventListener("change", wide);
+narrow.addEventListener("change", wide); noSide.addEventListener("change", wide);
 if (window.visualViewport) visualViewport.addEventListener("resize", () => { const v = visualViewport; document.documentElement.style.setProperty("--cmp-gap", Math.max(0, Math.round(innerHeight - v.height * v.scale - v.offsetTop)) + "px"); });
 
+window.inbox = { $, $$, esc, ic, note, isPhone, count, narrow, redraw: () => { delete last[".st-hints"]; render(); } };
 S = fresh();
 const h = /^#c-([1-4])$/.exec(location.hash); if (h) S.sel = +h[1];
 wide();

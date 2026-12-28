@@ -136,12 +136,12 @@ body:has(.toolbar) main { padding-bottom: calc(var(--toolbar-h, 58px) + var(--sp
   #session-slot .sess-card { box-sizing: border-box; height: calc(var(--sess-h) + env(safe-area-inset-bottom)); overflow: hidden; padding-bottom: calc(var(--sp-2) + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); box-shadow: var(--shadow-1) }
 }
 @media (min-width: 768px) {
-  main:has(#pane):has(#session-slot) { grid-template-rows: auto auto auto minmax(0, 1fr) auto }
-  main:has(#pane):has(#session-slot) > .pstrip > #session-slot { grid-column: 1; grid-row: 3; min-width: 0; border-right: 1px solid var(--line) }
-  main:has(#pane):has(#session-slot) > #list { grid-row: 4 }
+  main:has(#pane):has(#session-slot) { grid-template-rows: auto auto minmax(0, 1fr) auto auto }
+  main:has(#pane):has(#session-slot) > .pstrip > #session-slot { grid-column: 1; grid-row: 4; min-width: 0; border-right: 1px solid var(--line) }
+  main:has(#pane):has(#session-slot) > #list { grid-row: 3 }
   main:has(#pane):has(#session-slot) > #pane { grid-row: 3 / span 3 }
   body:has(#pane):has(#session-slot) footer.panel-actions { grid-row: 5 }
-  #session-slot .sess-card { padding: var(--sp-2) var(--sp-4); background: var(--surface-2); border-bottom: 1px solid var(--line) }
+  #session-slot .sess-card { padding: var(--sp-2) var(--sp-4); background: var(--surface-2); border-top: 1px solid var(--line) }
 }
 .pd-steps { flex: 0 0 100%; display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; min-width: 0; margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: var(--lh-ui); color: var(--muted); white-space: nowrap; overflow: hidden }
 .pd-steps li { display: inline-flex; align-items: center; gap: 5px }

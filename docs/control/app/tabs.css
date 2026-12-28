@@ -1,0 +1,190 @@
+/* The pages next to the inbox: Home, Fleet, Jobs, Artefacts, Stats, Projects, Calendar, Policies. */
+#inbox[hidden], #page[hidden] { display: none !important }
+.t-vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.t-page { box-sizing: border-box; max-width: none; display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-3) 12px calc(48px + 5 * var(--sp-3) + env(safe-area-inset-bottom)) }
+.t-page > *, .t-sheet > * { min-width: 0 }
+.t-page h1, .t-page h2, .t-page h3, .t-page p, .t-page ol, .t-sheet h1, .t-sheet h2, .t-sheet h3, .t-sheet p, .t-sheet ol { margin: 0 }
+.t-page ol, .t-sheet ol { padding: 0; list-style: none }
+.t-page h2, .t-sheet h2 { font-size: var(--fs-base); font-weight: 600; line-height: var(--lh-tight) }
+.t-page h3, .t-sheet h3 { font-size: var(--fs-sm); font-weight: 600 }
+.t-page :is(h1, h2):focus, .t-sheet :is(h1, h2):focus { outline: none }
+.t-page .mono, .t-page time, .t-sheet time { font-variant-numeric: tabular-nums }
+.t-page button, .t-sheet button { cursor: pointer }
+.sp { flex: 1 }
+.t-mute, .t-sub { color: var(--muted) }
+.t-sub { font-size: var(--fs-sm) }
+.t-none { padding: var(--sp-6) var(--sp-4); color: var(--muted); text-align: center }
+.t-h { font-size: var(--fs-base) }
+
+/* small parts */
+.t-chip { display: inline-block; flex: none; padding: 1px 6px; border-radius: var(--r-xs); font-size: var(--fs-xs); font-weight: 500; line-height: 1.5; white-space: nowrap; background: var(--surface-3); color: var(--fg-2) }
+.t-chip.c-ok { background: var(--ok-tint); color: var(--ok) }
+.t-chip.c-accent { background: var(--accent-tint); color: var(--accent) }
+.t-chip.c-hot { background: var(--hot-tint); color: var(--hot) }
+.t-chip.c-warn { background: var(--warn-tint); color: var(--warn) }
+.t-chip.c-info { background: var(--info-tint); color: var(--info) }
+.t-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted) }
+.t-dot.c-ok { background: var(--ok) } .t-dot.c-accent { background: var(--accent) } .t-dot.c-hot { background: var(--hot) } .t-dot.c-warn { background: var(--warn) }
+.t-dot.c-off { background: none; box-shadow: inset 0 0 0 1.5px var(--muted) }
+.t-page svg .f-accent, .t-sheet svg .f-accent { fill: var(--accent) } .t-page svg .f-ok, .t-sheet svg .f-ok { fill: var(--ok) } .t-page svg .f-hot, .t-sheet svg .f-hot { fill: var(--hot) } .t-page svg .f-track, .t-sheet svg .f-track { fill: var(--surface-3) }
+.t-key { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: var(--fs-xs); color: var(--muted) }
+.t-key span { display: inline-flex; align-items: center; gap: 5px }
+.t-key i { width: 9px; height: 9px; border-radius: 2px; background: var(--muted) }
+.t-key .k-accent { background: var(--accent) } .t-key .k-ok { background: var(--ok) } .t-key .k-hot { background: var(--hot) } .t-key .k-warn { background: var(--warn) }
+.t-key .k-off { height: 0; border-top: 2px dashed var(--muted); border-radius: 0; background: none; width: 14px }
+.t-bars { display: block; width: 100%; height: 34px }
+.t-lines { display: block; width: 100%; height: auto }
+.t-lines text { fill: var(--muted); font-size: 11px }
+.t-lines .g { stroke: var(--line); stroke-width: 1 }
+.t-lines polyline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.t-lines .s-accent { stroke: var(--accent) } .t-lines .s-ok { stroke: var(--ok) } .t-lines .s-warn { stroke: var(--warn) } .t-lines .s-off { stroke: var(--muted) }
+.t-lines .dash { stroke-dasharray: 5 4 }
+.t-lines circle { stroke: var(--surface); stroke-width: 2 } .t-lines circle.s-accent { fill: var(--accent); stroke: var(--surface) } .t-lines circle.s-ok { fill: var(--ok); stroke: var(--surface) } .t-lines circle.s-warn { fill: var(--warn); stroke: var(--surface) }
+.t-ctx { display: flex; align-items: center; gap: 8px; min-width: 90px; font-variant-numeric: tabular-nums }
+.t-ctx svg { flex: 1; min-width: 40px; max-width: 90px; height: 5px; border-radius: 2px }
+.t-wide .t-ctx svg { max-width: none; height: 6px }
+.t-dl { display: grid; gap: 6px; margin: 0; font-size: var(--fs-ui) }
+.t-dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; min-width: 0 }
+.t-dl dt { color: var(--muted) } .t-dl dd { margin: 0; overflow-wrap: anywhere }
+.t-log { display: grid; gap: 6px; font-size: var(--fs-ui) }
+.t-log li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px }
+.t-log time { color: var(--muted) }
+.t-pre { margin: 0; padding: var(--sp-2) var(--sp-3); overflow-x: auto; border-radius: var(--r-xs); background: var(--surface-2); font-size: var(--fs-sm); line-height: 1.5 }
+.t-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2) }
+.t-nums p { font-size: var(--fs-sm); color: var(--muted) } .t-nums b { display: block; color: var(--fg); font-size: var(--fs-base) }
+.t-axis { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--muted) }
+.t-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--fs-sm); font-weight: 400; color: var(--muted) }
+
+/* tiles */
+.t-tiles { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
+.t-tiles.n1 { grid-template-columns: minmax(0, 1fr) } .t-tiles.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)) } .t-tiles.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.t-tile { box-sizing: border-box; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface) }
+.t-tile > h3 { color: var(--muted); font-weight: 500 }
+.t-big { font-size: var(--fs-xl); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere }
+.t-more { text-align: center; margin: -4px 0 }
+.t-more button { min-height: 44px }
+
+/* segmented rows and filters */
+.t-seg .n { margin-left: 5px; opacity: .7; font-variant-numeric: tabular-nums }
+.t-page .t-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none }
+.t-page .t-seg::-webkit-scrollbar { display: none }
+.t-page .t-seg > button, .t-sheet .t-seg > button { flex: 1 0 auto; white-space: nowrap }
+.t-fld { display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--muted) }
+.t-fs { display: grid; gap: var(--sp-3) } .t-fs :is(select, input) { width: 100%; box-sizing: border-box; min-height: 44px }
+
+/* phone lists */
+.t-card { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); overflow: hidden }
+.t-card > h2 { padding: 12px 14px 8px }
+.t-item { display: grid; gap: 4px; width: 100%; min-height: 56px; box-sizing: border-box; padding: 10px 14px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--fg); font: inherit; text-align: left; white-space: normal }
+.t-item b { font-weight: 600; overflow-wrap: anywhere }
+.t-item .t-line { flex-wrap: nowrap; align-items: baseline } .t-item .t-line > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#tbody { display: grid; gap: var(--sp-3); min-width: 0 }
+.t-page .t-fab { bottom: calc(48px + 3 * var(--sp-3) + env(safe-area-inset-bottom)) }
+.t-ask, .t-askbar, .t-say { display: flex; gap: var(--sp-2) }
+:is(.t-ask, .t-askbar, .t-say) input { flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; font-size: max(16px, var(--fs-base)) }
+:is(.t-ask, .t-askbar, .t-say) button { flex: none; width: 44px; min-height: 44px; padding: 0; display: inline-grid; place-items: center }
+.t-askbar { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface) }
+.on-page :is(.toast, #note) { bottom: calc(60px + var(--sp-3) + env(safe-area-inset-bottom)) }
+
+/* details: the pane on a computer, the sheet on a phone */
+.t-ph { display: grid; gap: 6px } .t-ph > p:first-child { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm) }
+.t-ph h2 { font-size: var(--fs-lg); overflow-wrap: anywhere }
+.t-pbody { display: grid; grid-auto-rows: max-content; align-content: start; gap: var(--sp-4) }
+.t-sec { display: grid; gap: var(--sp-2) } .t-sec > h3 { color: var(--muted) }
+.t-tabs { justify-self: stretch }
+.t-chat > p { max-width: 88%; padding: 8px 12px; border-radius: var(--r-sm); background: var(--surface-2); overflow-wrap: anywhere } .t-chat > p b { display: block; font-size: var(--fs-xs); color: var(--muted) }
+.t-chat > .me { justify-self: end; background: var(--accent-tint) }
+
+/* artefacts */
+.t-art { display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--fg); font: inherit; text-align: left; white-space: normal }
+.a-thumb { display: block; padding: 10px; border-bottom: 1px solid var(--line) } .a-thumb svg { display: block; width: 100%; height: 96px }
+.a-green { background: #e7f2ea } .a-lilac { background: #eee9f6 } .a-sand { background: #f6eedf } .a-blue { background: #e6edf9 }
+.a-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 10px 12px } .a-cap .t-sub { flex-basis: 100% }
+.t-paper { display: grid; gap: var(--sp-3); padding: var(--sp-5); border: 1px solid #dcdad4; border-radius: var(--r-xs); background: #fff; color: #1d1d1b }
+.t-paper h1 { font-size: var(--fs-xl); line-height: 1.25 } .t-paper .t-sub { color: #5f5d57 }
+.a-svg { display: block; width: 100%; height: auto; max-height: 340px } .a-svg text { fill: #5f5d57; font-size: 12px; text-anchor: middle } .a-map text { font-size: 7.5px; fill: #fff } .a-svg .f-ok { fill: #1f7a4d !important }
+.t-paper .a-list { display: grid; gap: 6px; padding-left: 20px; list-style: decimal }
+.a-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm) } .a-table :is(th, td) { padding: 7px 8px 7px 0; border-bottom: 1px solid #dcdad4; text-align: left }
+
+/* calendar */
+.t-calh { display: flex; align-items: center; gap: var(--sp-2) } .t-calh h2 { font-size: var(--fs-lg); white-space: nowrap }
+.t-sq { min-width: 36px; padding: 0 }
+.t-cal { display: flex; align-items: center; gap: 8px; min-height: 32px }
+.t-ev { min-width: 0; padding: 2px 6px; border-left: 3px solid var(--muted); border-radius: 2px; background: var(--surface-2); font-size: var(--fs-sm); overflow-wrap: anywhere }
+.t-ev span { display: block; color: var(--muted) } .t-ev b { font-weight: 600 }
+.t-ev.c-accent { border-color: var(--accent); background: var(--accent-tint) } .t-ev.c-ok { border-color: var(--ok); background: var(--ok-tint) } .t-ev.c-hot { border-color: var(--hot); background: var(--hot-tint) }
+.wd, .ds { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) } .wd { color: var(--muted); font-size: var(--fs-xs); text-align: center }
+.t-page .t-day { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 44px; padding: 2px 0; border: 0; border-radius: var(--r-xs); background: none; color: var(--fg); font-size: var(--fs-ui); font-weight: 400 }
+.t-day .d { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: var(--r-xs) }
+.t-day.out { opacity: .5 } .t-day.today .d { background: var(--accent); color: var(--on-accent); font-weight: 600 } .t-day[aria-current] { box-shadow: inset 0 0 0 1.5px var(--accent) }
+.t-day .pts { display: flex; gap: 2px; height: 5px } .t-day .t-dot { width: 5px; height: 5px }
+.t-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px } .t-strip .t-day { font-size: var(--fs-xs) }
+.t-ag { display: grid; gap: 6px } .t-ag + .t-ag { margin-top: var(--sp-3) } .t-ag h3 { color: var(--muted) }
+.t-agr, .t-wk { display: grid; gap: 8px; grid-template-columns: 48px minmax(0, 1fr); align-items: start } .t-agr time, .t-wk time { padding-top: 3px; font-size: var(--fs-xs); color: var(--muted) }
+.t-year { display: grid; gap: var(--sp-5); grid-template-columns: minmax(0, 1fr) }
+
+/* stats and projects */
+.t-col { display: grid; gap: var(--sp-3); grid-template-columns: minmax(0, 1fr) }
+.t-hrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) }
+.t-two { display: grid; gap: var(--sp-3); grid-template-columns: minmax(0, 1fr) } .t-two > section { display: grid; grid-template-rows: auto 1fr; gap: var(--sp-2); min-width: 0 }
+.t-heat { display: block; width: 100%; height: auto } .t-heat text { font-size: 9px; fill: var(--muted) }
+.t-heat .h0 { fill: var(--surface-3) } .t-heat .h1 { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)) } .t-heat .h2 { fill: color-mix(in srgb, var(--accent) 52%, var(--surface)) } .t-heat .h3 { fill: color-mix(in srgb, var(--accent) 76%, var(--surface)) } .t-heat .h4 { fill: var(--accent) }
+.t-key .h0 { background: var(--surface-3) } .t-key .h1 { background: color-mix(in srgb, var(--accent) 30%, var(--surface)) } .t-key .h2 { background: color-mix(in srgb, var(--accent) 52%, var(--surface)) } .t-key .h3 { background: color-mix(in srgb, var(--accent) 76%, var(--surface)) } .t-key .h4 { background: var(--accent) }
+.t-hbar { display: grid; grid-template-columns: 110px minmax(0, 1fr) 28px; align-items: center; gap: 10px; min-height: 28px; font-size: var(--fs-ui) } .t-hbar svg { width: 100%; height: 8px } .t-hbar b { text-align: right; font-weight: 500 }
+.t-ms { padding: 6px 0 } .t-ms p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 5px } .t-ms svg { display: block; width: 100%; height: 6px }
+.t-page .t-cap { margin-top: var(--sp-3) } .t-nx { display: grid; gap: 4px; margin-top: 4px }
+
+/* home */
+.p-home { align-items: center }
+.t-home { display: grid; gap: var(--sp-3); width: 100%; max-width: 620px; padding-top: 14vh; text-align: center } .t-home h1 { font-size: 1.7rem; line-height: 1.2 }
+.t-try { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) }
+.t-asked { display: grid; gap: var(--sp-2); text-align: left } .t-asked p { overflow-wrap: anywhere }
+.t-trail { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: var(--fs-sm); color: var(--muted) } .t-trail li::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted) } .t-trail .on { color: var(--fg) } .t-trail .on::before { background: var(--ok); box-shadow: none }
+
+@media (max-width: 767.98px) {
+  .t-tiles.n3 .t-tile { padding: 8px 10px } .t-tiles.n3 .t-sub { font-size: var(--fs-xs) }
+  .t-calh { flex-wrap: wrap; gap: 6px } .t-calh h2 { font-size: var(--fs-base) } .t-calh button { min-height: 44px; padding: 0 9px } .t-sq { min-width: 44px }
+  .t-cal { min-height: 44px }
+  dialog.t-sheet[open] { display: flex; flex-direction: column; inset: auto 0 0; width: 100%; max-width: none; height: auto; max-height: 88dvh; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--surface) }
+  .t-sheet .tk-grip { flex: none; margin: 10px auto 4px }
+  .t-sheet .t-pbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-3) var(--sp-4) var(--sp-4) }
+  .t-sheet .sheet-foot { flex: none; display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom)); border-top: 1px solid var(--line) } .t-sheet .sheet-foot button { flex: 1 1 auto; min-height: 44px }
+  .t-sheet .t-paper { padding: var(--sp-4) }
+}
+@media (min-width: 768px) {
+  .t-page { padding: var(--sp-3) var(--gutter) }
+  .t-page:is(.p-fleet, .p-jobs, .p-policies, .p-artefacts, .p-calendar) { height: calc(100dvh - 40px - var(--status-h) - var(--safe-t, 0px)); min-height: 520px; padding-bottom: var(--sp-3) }
+  .on-page :is(.toast, #note) { bottom: calc(var(--status-h) + var(--sp-3)) }
+  .t-stats { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: var(--fs-sm); color: var(--fg-2) } .t-stats span { display: inline-flex; align-items: center; gap: 6px }
+  .t-tile.wide { grid-column: span 2 }
+  .t-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) } .t-bar .t-fld { display: flex; align-items: center; gap: 6px } .t-bar select { max-width: 150px } .t-find { flex: 1 1 160px; min-width: 140px } .t-find input { width: 100%; box-sizing: border-box }
+  #tbody { flex: 1; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr) }
+  .t-big-card { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 300px; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface) }
+  .t-scroll { min-width: 0; min-height: 0; overflow: auto }
+  .t-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--line) } .t-pane .t-pbody { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-4) }
+  .t-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--line) }
+  .t-table { width: 100%; border-collapse: collapse; font-size: var(--fs-ui) } .t-table :is(th, td) { padding: 8px 10px; text-align: left; font-weight: 400; vertical-align: middle }
+  .t-table thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); box-shadow: inset 0 -1px var(--line); color: var(--muted); font-size: var(--fs-sm); white-space: nowrap }
+  .t-table .t-grp th { padding: 6px 12px; background: var(--surface-2); color: var(--muted); font-size: var(--fs-sm); font-weight: 600 }
+  .t-table tr[data-t] { cursor: pointer; border-top: 1px solid var(--line) } .t-table tr[data-t]:hover { background: var(--surface-2) } .t-table tr.on, .t-table tr.on:hover { background: var(--accent-tint); box-shadow: inset 3px 0 var(--accent) } .t-table tr.dim > * { color: var(--muted) }
+  .t-table th button { padding: 0; border: 0; min-height: 24px; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; white-space: normal }
+  .t-table .c-dot { width: 8px; padding-right: 0 } .t-table .c-id { width: 32px; white-space: nowrap } .t-table .c-mini { width: 90px } .c-mini .t-bars { height: 16px } .t-table .num { text-align: right } .t-table td.mono { white-space: nowrap }
+  .t-big-card.arts { grid-template-columns: 280px minmax(0, 1fr) } .arts .t-scroll { display: grid; grid-auto-rows: max-content; align-content: start; gap: var(--sp-3); padding: var(--sp-3) } .t-art.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }
+  .t-ph.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--line) } .arts .t-pbody { background: var(--surface-2) } .arts .t-paper { width: 100%; max-width: 720px; box-sizing: border-box; margin: 0 auto }
+  .t-big-card.cal { flex: 1; grid-template-columns: minmax(0, 1fr) 240px } .t-side { display: none; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); overflow-y: auto; border-right: 1px solid var(--line) }
+  .t-cmain { display: flex; flex-direction: column; min-width: 0; min-height: 0 } .t-cmain > .t-calh { padding: var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--line) } .t-cbody { flex: 1; min-height: 0; overflow: auto } .t-next { min-height: 0; overflow-y: auto; padding: var(--sp-4); border-left: 1px solid var(--line) } .t-next > h2 { margin-bottom: var(--sp-3) }
+  .t-page .t-day { min-height: 26px } .t-month { display: flex; flex-direction: column; min-height: 100% } .t-month .wd { padding: 6px 0; border-bottom: 1px solid var(--line) } .t-month .ds { flex: 1; grid-auto-rows: minmax(92px, 1fr) }
+  .cell { display: grid; align-content: start; gap: 3px; min-width: 0; padding: 4px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: var(--fs-xs) } .cell:nth-child(7n) { border-right: 0 } .cell .t-day { justify-self: start; min-height: 24px } .cell.out { background: var(--surface-2) } .cell .t-ev { font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .t-week { display: grid; grid-template-columns: repeat(7, minmax(100px, 1fr)); min-height: 100% } .t-week > section { padding: var(--sp-2); border-right: 1px solid var(--line) } .t-week > section.now { background: var(--surface-2) } .t-week h3 { display: flex; align-items: center; gap: 4px; margin-bottom: var(--sp-2) } .t-wk { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: var(--sp-2) }
+  .t-dayv > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); min-height: 40px; border-bottom: 1px solid var(--line) } .t-dayv time { padding: 6px 10px; color: var(--muted); font-size: var(--fs-xs) } .t-dayv > div > div { display: grid; gap: 4px; padding: 4px 8px 4px 0 }
+  .t-year { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); padding: var(--sp-4) }
+  .t-col { width: 100%; max-width: 1600px; margin: 0 auto } .t-two { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) { .t-table .opt, .t-table .opt2 { display: none } }
+@media (min-width: 1024px) { .t-big-card { grid-template-columns: minmax(0, 1fr) 400px } .t-big-card.cal { grid-template-columns: 220px minmax(0, 1fr) 260px } .t-side { display: flex } }
+@media (min-width: 1024px) and (max-width: 1399.98px) { .t-table .opt2 { display: none } }
+@media (max-width: 359px) { .t-calh h2 { order: -1; flex: 1 0 100% } }
+@media (max-width: 359px), (min-width: 768px) and (max-width: 899.98px) { header .again .w { display: none } }
+@media (min-width: 768px) and (max-width: 1023.98px) { .t-cmain > .t-calh { flex-wrap: wrap } .t-cmain > .t-calh h2 { flex: 1 0 100% } .t-cmain > .t-calh .t-seg { margin-right: auto } }
+.filters-btn { display: none }
+@media (min-width: 768px) and (max-width: 1023.98px) { #filters .filters-btn { display: inline-flex; align-items: center; gap: var(--sp-1); order: 3; white-space: nowrap } }

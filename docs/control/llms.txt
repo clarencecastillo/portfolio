@@ -1,10 +1,10 @@
 # AI agents run my homelab. I make the decisions.
 
-> Clarence Castillo built Control, a web app where AI agents ask their owner for decisions and report what they did. This page lets a visitor answer four made-up requests, and shows how the parts behind the app fit together. Control works with any AI model or provider: agents talk to it over plain HTTP. Nothing in the demo is real homelab data.
+> Clarence Castillo built Control, a web app where AI agents ask their owner for decisions and report what they did. This page lets a visitor answer four made-up requests, open every page of the app with made-up data, and follow how the parts behind it fit together. Control works with any AI model or provider: agents talk to it over plain HTTP. Nothing in the demo is real homelab data.
 
 ## From an event to the right agent
 
-Events, then triage, then one agent with its own scope, then a policy check, then the result: do it and report, or ask the owner with one card. Anything can start the work. Each agent works only in its own scope. The policy check has three layers: the rules of the model provider, the rules of the tool the agent runs in, then Control’s own policies. Every layer has to agree. Made-up examples:
+Events, then triage, then one agent with its own scope, then a policy check, then the result: do it and report, or ask the owner with one card. Anything can start the work. Each agent works only in its own scope. The policy check starts with Control’s own policies, then the other rules, and an action must pass them all. Made-up examples:
 
 - Email: A plumber asks if Thursday suits. Triage picks the Mail agent: needs a reply. Drafts the reply. Sending mail: ask first. The owner gets one card. Before it works, the agent looks up: Instructions file: what the Mail agent may do; Memory: this plumber came in March, mornings suit; How-to: answer in the same mail thread; Wording guide: short, friendly, no promises.
 - Calendar: A guest arrives at six. Triage picks the Home agent: the house should be ready. Warms the guest room from five. Heating within limits: go ahead. Done, with a report. Before it works, the agent looks up: Instructions file: which rooms it looks after; Memory: guests get the room at 20 degrees; How-to: set a heating time, then read it back.
@@ -13,97 +13,97 @@ Events, then triage, then one agent with its own scope, then a policy check, the
 - Alert: A disk is almost full. Triage picks the Storage agent: urgent, but not tonight. Finds old copies to delete. Deleting: ask first. The owner gets one card. Before it works, the agent looks up: Instructions file: which disks it looks after; Memory: the same disk filled up in autumn; How-to: list old copies, always keep the newest three.
 - Scheduled job: The weekly check finds an update. Triage picks the Builder agent: one app is behind. Tests the new version on a copy. Changing a live app: ask first. The owner gets one card. Before it works, the agent looks up: Instructions file: how this project is tested; Memory: the last update needed a backup first; How-to: read the release notes, then try a copy.
 
-## Policies guard every step
+## Rules that don’t get forgotten
 
-A policy starts as a decision the owner made once. Agents read the policies before they act, and report each use.
+A rule in a text file is easy to forget. As a policy in Control it has an owner, an end date and a record. An action must pass every set of rules, in this order: policies in Control, the rules the agent reads, the settings of the tool it runs in, the model’s own rules. The first set is the owner’s, who can change it from a phone. Made-up examples:
 
-- Go ahead: Look things up. File a document. Do routine updates, with a backup first.
-- Ask the owner first: Send mail. Publish. Delete. Change a running system in a new way.
-- Never: Put a password in code or a message. Work outside its own scope.
+- Restart a failed app: every set passes. The policy says: “Restart a failed app once. If it fails again, ask.” The app is back.
+- Send a mail: the policies say ask first: “No mail goes out without my yes.” The owner gets a card, reads the mail and taps Send. The other sets then pass, and the mail is sent.
+- Write a password in a log: the policies stop it: “No password in a card, a log or a commit.” Nothing is written.
+- Delete the backup folder: the policies and the rules it reads pass, the tool settings stop it: the folder is outside what this agent may change. The backups stay.
 
 ## How the parts fit
 
-Every agent is a separate session with its own scope. They run in three places, on different models, and meet only in Control. “Me” is the owner, Clarence.
+“Me” is the owner, Clarence.
 
-### Events come in
+### Events
 
-- Me: Phone, computer, voice.
-- Mail and calendar: New mail, visits, deadlines.
-- Documents: Scans in Paperless-ngx.
-- Chat: Discord.
-- Alerts: Monitoring of every server.
-- Jobs: Windmill and timers.
+- Email
+- Calendar
+- Documents
+- Chat
+- Alerts
+- Timers
 
 ### Control, on a home server
 
-- API and events: Plain HTTP in. An answer wakes the agent that asked.
-- Cards: Requests, answers, comments.
-- Policies: What needs no asking, and what never happens.
-- Sessions: Who runs, on what, and how much it uses.
-- Schedule: Jobs, timed checks, calendar.
-- Pages: Reports and small tools.
+- Event API: Every source has its own key.
+- Schedule
+- Sessions and usage
+- Artefacts
+- Policies: Go ahead, ask first, or never.
+- Cards: The question, the command, a review.
 
-### Agents and their models
+### Mac at home, always on
 
-- Always-on sessions: On a Mac at home.
-  - Coordinator and triage: Hand each piece of work to one agent.
-  - Specialists: Mail, storage, security, home, documents. Each has its own copy of the code.
-  - Frontier models: For design, reviews and hard debugging. Routine work with written steps gets a smaller model.
-- Local agent: On the same Mac, always on.
-  - Assistant: Chat, voice, and sorting alerts.
-  - Bulk reading: Long logs and texts, shortened for the others.
-  - Open-weight model: Runs on the Mac’s own chip. No cloud model needed.
-- Cloud sessions: Started for one job, then gone.
-  - Builders: Take one task, push one branch.
-  - Testers: Try each release like a visitor.
-  - Frontier models: Several at once, without loading the house.
+- Triage: Picks one agent. Frontier model.
+- Local assistant: Chat, voice, joins alerts. Open-weight model.
+- Specialists: Mail, storage, home, papers. Frontier model.
 
-### What they work on
+### Cloud, one job, then gone
 
-- Script runner: Only listed scripts. Checks before and after.
-- Servers and apps: Virtual machines and containers.
-- Home: Home Assistant: lights, heating, sensors.
-- Storage: Network drive and backups.
-- Browser: My own extension shares one tab. Clicks wait for my tap.
-- Code: GitHub, with automatic tests.
+- Builders: One task, one branch. Frontier model.
+- Testers: Try each release. Frontier model.
 
-### Long-term memory
+### What agents work on
 
-- MongoDB: Every request, answer, comment and result.
-- Git: Configuration, instructions and the reasons behind them.
-- Password vault: Passwords and keys. Files hold only a reference.
+- Script runner: Checks, runs, checks again.
+- Storage: Drive and backups.
+- Servers: Apps and containers.
+- Home: Lights, heating, sensors.
+- Browser: A tab I share.
+- Code: GitHub and tests.
 
-### Four made-up requests, step by step
+### Memory, outlives sessions
 
-- A disk fills up. 1. Alerts: A disk is almost full. 2. Assistant: Joins ten alerts into one notice. 3. Specialists: The Storage agent finds old backup copies to delete. 4. Policies: Deleting always needs my yes. 5. Cards: A script card, with a safety review by another agent. 6. Me: I read the command and tap Run. 7. Script runner: Checks the disk, runs the script, checks again. 8. Storage: The space is back. 9. MongoDB: The request, my answer and the output are kept.
-- A mail arrives. 1. Mail and calendar: A plumber asks if Thursday suits. 2. Specialists: The Mail agent reads it and drafts a reply. 3. Policies: Sending mail always needs my yes. 4. Cards: The mail and the draft arrive as one card. 5. Me: I change a line and tap Send. 6. API and events: My answer wakes the Mail agent. 7. Schedule: The visit is in the calendar. 8. MongoDB: The next mail from this sender starts with this history.
-- I have an idea. 1. Me: I type one sentence on my phone. 2. Coordinator and triage: Picks the agent that owns the app. 3. Specialists: Writes a proposal, with pictures of the new screen. 4. Cards: I say yes, or what to change. 5. Builders: A cloud session builds it on its own branch. 6. Code: The tests run. A red test goes back to the builder. 7. Servers and apps: The new version goes live, after a backup. 8. Testers: Another session tries the release like a visitor. 9. Git: The change and its reason are written down.
-- I ask by voice. 1. Me: “Is the garage door shut?” 2. Assistant: The model on the Mac understands the question. 3. Home: Reads the door sensor. 4. Me: I hear the answer. Reading needs no card.
+- MongoDB: Requests, answers, results.
+- Git: Setup and reasons.
+
+### Five made-up stories, step by step
+
+- A disk fills up. 1. Alerts: A disk is almost full. 2. Event API: Takes the alert in. 3. Local assistant: Joins ten alerts into one notice. 4. Specialists: The Storage agent finds old backup copies to delete. 5. Policies: Deleting always needs my yes. 6. Cards: A script card, with a safety review by another agent. 7. Me: I read the command and tap Run. 8. Script runner: Checks the disk, runs the script, checks again. 9. Storage: The space is back. 10. MongoDB: The request, my answer and the output are kept.
+- A mail arrives. 1. Email: A plumber asks if Thursday suits. 2. Event API: Takes the mail in. 3. Triage: Picks the Mail agent. 4. Specialists: The Mail agent reads it and drafts a reply. 5. Policies: Sending mail always needs my yes. 6. Cards: The mail and the draft arrive as one card. 7. Me: I change a line and tap Send. 8. Schedule: The visit is in the calendar. 9. MongoDB: The next mail from this sender starts with this history.
+- I have an idea. 1. Me: I type one sentence on my phone. 2. Event API: Takes the idea in. 3. Triage: Picks the agent that owns the app. 4. Specialists: That agent writes a proposal, with pictures of the new screen. 5. Cards: The proposal waits for my yes. 6. Builders: A cloud session builds it on its own branch. 7. Code: The tests run. A red test goes back to the builder. 8. Testers: Another session tries the release like a visitor. 9. Servers: The new version goes live, after a backup. 10. Git: The change and its reason are written down.
+- I ask by voice. 1. Me: “Is the garage door shut?” 2. Local assistant: The model on the Mac understands the question. 3. Home: Reads the door sensor. 4. Me: I hear the answer. Reading needs no card.
+- Every hour, by itself. 1. Timers: The hour is up. Nobody has to ask. 2. Schedule: Starts the check. 3. Triage: Looks for requests that were left waiting. 4. Specialists: The agent that holds one is told to finish it. 5. Cards: The card gets its result, or a question for me. 6. MongoDB: The next check starts from here. Other work runs the same way. All day: check that every job ran. Twice a day: one digest instead of many messages. Every week: go through the open work, and close it, plan it or ask.
 
 Memory outlives the model. A session forgets when it ends. The next one reads the history and carries on, also when another model runs it. The model is a setting per session.
 
 - Activity: 3,313 GitHub contributions in the last year, and 951 million AI tokens since 23 September 2026, much of it by AI agents (to 28 December 2026)
 
-## What it connects to
+## Integrations
 
-- Email: Agents draft replies. The owner edits and sends them from the card.
-- Calendar: Checks, deadlines and maintenance times show up beside the owner's own events.
-- Documents: Paperless-ngx keeps the scans. An agent looks after tags and types.
-- Jobs: Windmill runs checks and reports on a schedule.
-- Chat: Discord gets alerts and updates. Lark adds its calendar.
-- Browser: A web extension made for Control lets an agent read a tab the owner shares. Its clicks wait for the owner's tap.
-- Pages: Agents publish reports and small tools as web pages, and the owner comments on them there.
+- iCloud: New mail in the inbox is read and sorted by an agent. A mail I send to myself for Control becomes a request. Control writes its own dates into a calendar, so they show on my phone.
+- Outlook: An agent reads new mail and sorts it. A reply comes to me as a card. It goes out only when I tap Send. My events show up in Control’s calendar. Control writes its own dates into a calendar I pick.
+- Lark: Events from a Lark calendar show up in Control’s calendar, next to the others.
+- Discord: Alerts arrive in one channel, joined when they belong together. Updates about finished work arrive in another. When a card waits for me, a message links to it.
+- Paperless-ngx: Scanned papers land here. An agent adds the tags, the sender and the date. Agents look up old papers when they need a fact.
+- Windmill: Runs scheduled checks and reports. A job that fails raises an alert, and an agent looks at it.
+- Home Assistant: Agents read sensors to answer a question. I ask by voice, and the model at home answers. Bigger changes to the house come to me as a card.
+- GitHub: Every change is a branch with its own tests. A red test goes back to the agent that wrote it. The setup and the reasons behind it are kept here.
+- Donetick: Every piece of work has a task before it starts. My answers in Control are written on the task. An agent marks what it is changing, so two never change the same thing.
+- 1Password: Passwords live here, never in a card, a log or the code. An agent that needs to save one asks first. The card shows the name, not the password.
+- MongoDB: Keeps every request, answer and result. A new session reads the history here before it starts.
+- Chrome: Agents work in tabs I share, through my own extension. Control shows what the agent sees. I can pause or stop it.
 
-## Routine work
+## What I built around it
 
-- All day: Check that every job ran, and wake an agent when one didn't.
-- Every hour: Find requests that were left waiting.
-- Twice a day: Send the owner one digest instead of many messages.
-- Every week: Go through the open work: close it, plan it or ask.
+- A browser extension: I share a group of tabs, and an agent works only there. Control shows me the page as the agent sees it, with its next click outlined. Each site is set to read only, ask first, or automatic. It never fills in passwords or card numbers.
+- Artefacts: Agents publish reports, plans and small tools as pages. I open them, comment on them, and share the ones I choose.
 
 ## The demo: four made-up requests
 
-A working copy of Control's inbox, with the same cards, menus, comments, search and filters. A visitor can answer each request, change the mail, add a comment, park a card, undo, and start again. Nothing leaves the page.
+A copy of Control with made-up data. In the inbox a visitor can answer each request, change the mail, add a comment, park a card, undo, and start again. The other pages open too: Home, Fleet (the agents, what each works on, a chat with each), Jobs, Artefacts, Stats, Projects, Calendar and Policies. It works on a phone and on a computer. Nothing leaves the page.
 
 ### Storage agent, script: Delete backup copies older than 30 days?
 
