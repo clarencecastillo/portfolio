@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the two activity grids into docs/index.html, and their totals into llms.txt, from data/activity.json.
+"""Writes the two activity grids into docs/index.html, and their totals into both llms.txt files and the agents page.
 
 data/activity.json holds the days with activity: GitHub as [contributions, GitHub's shade 1-4], tokens in millions.
 Each grid also carries its counts per day for docs/activity.js, tokens rounded to the million.
@@ -70,15 +70,19 @@ def render(data):
 """
     text = (f"- Activity: {contributions:,} GitHub contributions in the last year, and {total:,.0f} million AI tokens "
             f"since {begun.day} {begun:%B %Y}, much of it by AI agents (to {end.day} {end:%B %Y})\n")
-    return html, text
+    line = (f'<p class="totals">{total:,.0f} million AI tokens and {contributions:,} GitHub contributions, '
+            f"to {end.day} {end:%B}.</p>\n")
+    return html, text, line
 
 
 def main():
-    html, text = render(json.loads((ROOT / "data/activity.json").read_text()))
+    html, text, line = render(json.loads((ROOT / "data/activity.json").read_text()))
     stale = []
     for name, pattern, new in (
             ("index.html", r"(?<=<!-- activity:start \(written by scripts/activity.py\) -->\n).*?(?=    <!-- activity:end -->)", html),
-            ("llms.txt", r"^- Activity: .*\n", text)):
+            ("llms.txt", r"^- Activity:.*\n", text),
+            ("agents/llms.txt", r"^- Activity:.*\n", text),
+            ("agents/index.html", r"(?<=<!-- totals: written by scripts/activity.py -->\n      ).*?\n", line)):
         path = ROOT / "docs" / name
         old = path.read_text()
         done, found = re.subn(pattern, lambda _: new, old, flags=re.S if name == "index.html" else re.M)

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI agents run my homelab, by Clarence Castillo</title>
+<meta name="description" content="Try Control, the web app where Clarence Castillo's AI agents ask for decisions. A demo with made-up requests, and how the homelab behind it works.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="agents.css">
+<link rel="alternate" type="text/plain" href="llms.txt" title="Plain text for AI agents">
+<script src="flow.js" defer></script>
+<script src="parts.js" defer></script>
+</head>
+<body class="tour">
+
+<header class="wrap">
+  <p><a href="../">Clarence Castillo</a></p>
+  <h1>AI agents run my homelab. I make the decisions.</h1>
+  <p class="lead">Control is the web app I built for that. Agents ask, I answer, and they report what they did. Try it: four agents need you.</p>
+</header>
+
+<main>
+  <section class="demo" aria-label="Try Control">
+    <iframe src="app/" title="Control's inbox with four made-up requests"></iframe>
+    <p class="wrap">A copy of Control's inbox with made-up requests. Nothing you press leaves this page. <a href="app/">Open the demo on its own</a>, or read the <a href="llms.txt">plain-text copy</a>.</p>
+  </section>
+
+  <section class="flow" aria-labelledby="flow">
+    <div class="wrap">
+      <h2 id="flow">From an event to the right agent</h2>
+      <p>Anything can start the work. Triage reads it and picks one agent. Each agent has its own scope and works only there.</p>
+    </div>
+    <div class="map">
+      <div class="col many" role="group" aria-label="Events">
+        <h3>Events</h3>
+        <button type="button" class="box" id="ev-email" data-prep="Instructions file: what the Mail agent may do|Memory: this plumber came in March, mornings suit|How-to: answer in the same mail thread|Wording guide: short, friendly, no promises" data-to="mail" data-end="ask" data-story="A plumber asks if Thursday suits|needs a reply|Drafts the reply|Sending mail: ask first" disabled>Email</button>
+        <button type="button" class="box" id="ev-calendar" data-prep="Instructions file: which rooms it looks after|Memory: guests get the room at 20 degrees|How-to: set a heating time, then read it back" data-to="home" data-end="go" data-story="A guest arrives at six|the house should be ready|Warms the guest room from five|Heating within limits: go ahead" disabled>Calendar</button>
+        <button type="button" class="box" id="ev-document" data-prep="Instructions file: which folders and tags exist|Memory: last month’s bill had the same sender|How-to: take the due date from a scan" data-to="docs" data-end="go" data-story="A power bill is scanned|a bill, not junk|Files it and notes the due date|Filing: go ahead" disabled>Document</button>
+        <button type="button" class="box" id="ev-chat" data-prep="Instructions file: which sensors it may read|Memory: “the garage” means the side door too|How-to: check how old a sensor reading is" data-to="home" data-end="go" data-story="“Is the garage door shut?”|a question about the house|Reads the door sensor and answers in the chat|Reading: go ahead" disabled>Chat</button>
+        <button type="button" class="box" id="ev-alert" data-prep="Instructions file: which disks it looks after|Memory: the same disk filled up in autumn|How-to: list old copies, always keep the newest three" data-to="storage" data-end="ask" data-story="A disk is almost full|urgent, but not tonight|Finds old copies to delete|Deleting: ask first" disabled>Alert</button>
+        <button type="button" class="box" id="ev-job" data-prep="Instructions file: how this project is tested|Memory: the last update needed a backup first|How-to: read the release notes, then try a copy" data-to="builder" data-end="ask" data-story="The weekly check finds an update|one app is behind|Tests the new version on a copy|Changing a live app: ask first" disabled>Scheduled job</button>
+      </div>
+      <div class="col">
+        <h3>Triage</h3>
+        <div class="box" id="triage"><b>Triage agent</b><span>What is it, and whose is it?</span></div>
+      </div>
+      <div class="col many">
+        <h3>Agents</h3>
+        <div class="box" id="to-mail"><b>Mail agent</b><span>Reads and drafts</span></div>
+        <div class="box" id="to-docs"><b>Documents agent</b><span>Files and tags</span></div>
+        <div class="box" id="to-home"><b>Home agent</b><span>Sensors, lights, heating</span></div>
+        <div class="box" id="to-storage"><b>Storage agent</b><span>Disks and backups</span></div>
+        <div class="box" id="to-builder"><b>Builder agent</b><span>Code, one project</span></div>
+      </div>
+      <div class="col">
+        <h3>Policies</h3>
+        <div class="box" id="policy"><b>Policy check</b><span>The model’s rules, the agent tool’s rules, then Control’s</span></div>
+      </div>
+      <div class="col many">
+        <h3>Result</h3>
+        <div class="box" id="end-go"><b>Do it</b><span>Then report</span></div>
+        <div class="box" id="end-ask"><b>Ask me</b><span>One card</span></div>
+      </div>
+      <svg class="wires" aria-hidden="true"></svg>
+    </div>
+    <div class="wrap">
+      <ol class="story" id="story" hidden></ol>
+      <p class="play" id="play" hidden><button type="button" id="pause">Pause</button> <span class="note">Press an event to follow it. The examples are made up.</span></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="row" aria-labelledby="rules">
+      <h2 id="rules">Policies guard every step</h2>
+      <p>A policy starts as a decision I made once. Agents read the policies before they act, and report each use. They come on top of the rules built into the model and into the tool the agent runs in. Every layer has to agree.</p>
+      <dl class="rules">
+        <div class="go"><dt>Go ahead</dt><dd>Look things up. File a document. Do routine updates, with a backup first.</dd></div>
+        <div class="ask"><dt>Ask me first</dt><dd>Send mail. Publish. Delete. Change a running system in a new way.</dd></div>
+        <div class="never"><dt>Never</dt><dd>Put a password in code or a message. Work outside its own scope.</dd></div>
+      </dl>
+    </section>
+
+  </div>
+
+  <section class="flow" aria-labelledby="parts">
+    <div class="wrap">
+      <h2 id="parts">How the parts fit</h2>
+      <p>Every agent is a separate session with its own scope. They run in three places, on different models, and meet only in Control.</p>
+      <div class="routes" id="routes" role="group" aria-label="Follow a request" hidden>
+        <button type="button" data-route="r-alert">A disk fills up</button>
+        <button type="button" data-route="r-mail">A mail arrives</button>
+        <button type="button" data-route="r-idea">I have an idea</button>
+        <button type="button" data-route="r-voice">I ask by voice</button>
+      </div>
+      <ol class="story" id="trace" hidden></ol>
+    </div>
+    <div class="arch">
+      <div class="lane six">
+        <h3>Events come in</h3>
+        <div class="boxes">
+          <div class="box" id="p-me"><b>Me</b><span>Phone, computer, voice</span></div>
+          <div class="box" id="p-mail"><b>Mail and calendar</b><span>New mail, visits, deadlines</span></div>
+          <div class="box" id="p-docs"><b>Documents</b><span>Scans in Paperless-ngx</span></div>
+          <div class="box" id="p-chat"><b>Chat</b><span>Discord</span></div>
+          <div class="box" id="p-alerts"><b>Alerts</b><span>Monitoring of every server</span></div>
+          <div class="box" id="p-jobs"><b>Jobs</b><span>Windmill and timers</span></div>
+        </div>
+      </div>
+      <p class="link">Each source has its own key, with limited rights</p>
+      <div class="lane six main">
+        <h3>Control, on a home server</h3>
+        <div class="boxes">
+          <div class="box" id="p-api"><b>API and events</b><span>Plain HTTP in. An answer wakes the agent that asked</span></div>
+          <div class="box" id="p-cards"><b>Cards</b><span>Requests, answers, comments</span></div>
+          <div class="box" id="p-policy"><b>Policies</b><span>What needs no asking, and what never happens</span></div>
+          <div class="box" id="p-fleet"><b>Sessions</b><span>Who runs, on what, and how much it uses</span></div>
+          <div class="box" id="p-sched"><b>Schedule</b><span>Jobs, timed checks, calendar</span></div>
+          <div class="box" id="p-pages"><b>Pages</b><span>Reports and small tools</span></div>
+        </div>
+      </div>
+      <p class="link">Agents pick up work and report back</p>
+      <div class="lane three">
+        <h3>Agents and their models</h3>
+        <div class="boxes">
+          <div class="place">
+            <h4>Always-on sessions</h4><p>On a Mac at home</p>
+          <div class="box" id="p-lead"><b>Coordinator and triage</b><span>Hand each piece of work to one agent</span></div>
+          <div class="box" id="p-spec"><b>Specialists</b><span>Mail, storage, security, home, documents. Each has its own copy of the code</span></div>
+            <div class="model" id="p-m1"><b>Frontier models</b><span>For design, reviews and hard debugging. Routine work with written steps gets a smaller model</span></div>
+          </div>
+          <div class="place">
+            <h4>Local agent</h4><p>On the same Mac, always on</p>
+          <div class="box" id="p-local"><b>Assistant</b><span>Chat, voice, and sorting alerts</span></div>
+          <div class="box" id="p-bulk"><b>Bulk reading</b><span>Long logs and texts, shortened for the others</span></div>
+            <div class="model" id="p-m2"><b>Open-weight model</b><span>Runs on the Mac’s own chip. No cloud model needed</span></div>
+          </div>
+          <div class="place">
+            <h4>Cloud sessions</h4><p>Started for one job, then gone</p>
+          <div class="box" id="p-build"><b>Builders</b><span>Take one task, push one branch</span></div>
+          <div class="box" id="p-test"><b>Testers</b><span>Try each release like a visitor</span></div>
+            <div class="model" id="p-m3"><b>Frontier models</b><span>Several at once, without loading the house</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="link">Changes go through a check, or through my tap</p>
+      <div class="lane six">
+        <h3>What they work on</h3>
+        <div class="boxes">
+          <div class="box" id="p-runner"><b>Script runner</b><span>Only listed scripts. Checks before and after</span></div>
+          <div class="box" id="p-servers"><b>Servers and apps</b><span>Virtual machines and containers</span></div>
+          <div class="box" id="p-home"><b>Home</b><span>Home Assistant: lights, heating, sensors</span></div>
+          <div class="box" id="p-disks"><b>Storage</b><span>Network drive and backups</span></div>
+          <div class="box" id="p-tab"><b>Browser</b><span>My own extension shares one tab. Clicks wait for my tap</span></div>
+          <div class="box" id="p-code"><b>Code</b><span>GitHub, with automatic tests</span></div>
+        </div>
+      </div>
+      <p class="link">What stays when a session ends</p>
+      <div class="lane threeb">
+        <h3>Long-term memory</h3>
+        <div class="boxes">
+          <div class="box" id="p-mongo"><b>MongoDB</b><span>Every request, answer, comment and result</span></div>
+          <div class="box" id="p-git"><b>Git</b><span>Configuration, instructions and the reasons behind them</span></div>
+          <div class="box" id="p-vault"><b>Password vault</b><span>Passwords and keys. Files hold only a reference</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <p><strong>Memory outlives the model.</strong> A session forgets when it ends. The next one reads the history and carries on, also when another model runs it. The model is a setting per session.</p>
+      <!-- totals: written by scripts/activity.py -->
+      <p class="totals">842 million AI tokens and 2,545 GitHub contributions, to 27 December.</p>
+    </div>
+    <template id="r-alert"><p data-at="alerts">A disk is almost full.</p><p data-at="local">Joins ten alerts into one notice.</p><p data-at="spec">The Storage agent finds old backup copies to delete.</p><p data-at="policy">Deleting always needs my yes.</p><p data-at="cards">A script card, with a safety review by another agent.</p><p data-at="me">I read the command and tap Run.</p><p data-at="runner">Checks the disk, runs the script, checks again.</p><p data-at="disks">The space is back.</p><p data-at="mongo">The request, my answer and the output are kept.</p></template>
+    <template id="r-mail"><p data-at="mail">A plumber asks if Thursday suits.</p><p data-at="spec">The Mail agent reads it and drafts a reply.</p><p data-at="policy">Sending mail always needs my yes.</p><p data-at="cards">The mail and the draft arrive as one card.</p><p data-at="me">I change a line and tap Send.</p><p data-at="api">My answer wakes the Mail agent.</p><p data-at="sched">The visit is in the calendar.</p><p data-at="mongo">The next mail from this sender starts with this history.</p></template>
+    <template id="r-idea"><p data-at="me">I type one sentence on my phone.</p><p data-at="lead">Picks the agent that owns the app.</p><p data-at="spec">Writes a proposal, with pictures of the new screen.</p><p data-at="cards">I say yes, or what to change.</p><p data-at="build">A cloud session builds it on its own branch.</p><p data-at="code">The tests run. A red test goes back to the builder.</p><p data-at="servers">The new version goes live, after a backup.</p><p data-at="test">Another session tries the release like a visitor.</p><p data-at="git">The change and its reason are written down.</p></template>
+    <template id="r-voice"><p data-at="me">“Is the garage door shut?”</p><p data-at="local">The model on the Mac understands the question.</p><p data-at="home">Reads the door sensor.</p><p data-at="me">I hear the answer. Reading needs no card.</p></template>
+  </section>
+
+  <div class="wrap">
+    <section class="row" aria-labelledby="links">
+      <h2 id="links">What it connects to</h2>
+      <dl class="skills">
+        <div><dt>Email</dt><dd>Agents draft replies. I edit and send them from the card.</dd></div>
+        <div><dt>Calendar</dt><dd>Checks, deadlines and maintenance times show up beside my own events.</dd></div>
+        <div><dt>Documents</dt><dd>Paperless-ngx keeps the scans. An agent looks after tags and types.</dd></div>
+        <div><dt>Jobs</dt><dd>Windmill runs checks and reports on a schedule.</dd></div>
+        <div><dt>Chat</dt><dd>Discord gets alerts and updates. Lark adds its calendar.</dd></div>
+        <div><dt>Browser</dt><dd>My own web extension lets an agent read a tab I share. Its clicks wait for my tap.</dd></div>
+        <div><dt>Pages</dt><dd>Agents publish reports and small tools as web pages, and I comment on them there.</dd></div>
+      </dl>
+    </section>
+
+    <section class="row" aria-labelledby="routine">
+      <h2 id="routine">Routine work runs by itself</h2>
+      <dl class="skills">
+        <div><dt>All day</dt><dd>Check that every job ran, and wake an agent when one didn't.</dd></div>
+        <div><dt>Every hour</dt><dd>Find requests that were left waiting.</dd></div>
+        <div><dt>Twice a day</dt><dd>Send me one digest instead of many messages.</dd></div>
+        <div><dt>Every week</dt><dd>Go through the open work: close it, plan it or ask.</dd></div>
+      </dl>
+    </section>
+
+    <section class="row" aria-labelledby="text">
+      <h2 id="text">For AI agents</h2>
+      <p class="totals">This page in plain text: <a href="llms.txt">llms.txt</a>.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>
