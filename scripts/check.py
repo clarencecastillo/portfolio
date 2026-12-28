@@ -14,7 +14,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent.parent / "docs"
 LOADS = {("link", "href"), ("img", "src"), ("img", "srcset"), ("source", "src"), ("source", "srcset"),
          ("iframe", "src"), ("video", "src"), ("audio", "src"), ("object", "data"), ("embed", "src"), ("script", "src")}
-SCRIPTS = {"index.html", "agents/index.html", "agents/app/index.html"}
+SCRIPTS = {"index.html", "control/index.html", "control/app/index.html"}
 FOOTER = r"<p>Last updated \d{1,2} [A-Z][a-z]+ \d{4}\. Made with Control v\d+\.\d+\.\d+\.</p>"  # the daily job rewrites this line
 
 

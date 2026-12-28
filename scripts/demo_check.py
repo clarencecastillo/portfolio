@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tries the agents page in three browsers, at phone and computer width, under the page's own content policy:
+"""Tries the Control page in three browsers, at phone and computer width, under the page's own content policy:
 all four answers in the demo's frame, both diagrams, the ways in and out. `app_check.py` tries the demo's own controls.
 
 The site is served in a folder, /portfolio/, as GitHub Pages does before the domain is set.
@@ -50,7 +50,7 @@ def main(out=None, engines=ENGINES):
                 g.on("request", lambda r: want(f"{at}: outside request {r.url}", r.url.startswith(base)))
                 shot = lambda n: out and engine != "webkit" and g.screenshot(path=f"{out}/{engine}-{width}-{scheme}-{n}.png", full_page=True)
                 g.clock.install()
-                g.goto(base + "/agents/", wait_until="networkidle")
+                g.goto(base + "/control/", wait_until="networkidle")
                 f = g.frames[1]
                 fits = lambda: all(x.evaluate("document.documentElement.scrollWidth <= innerWidth") for x in g.frames)
                 want(f"{at}: too wide", fits())
@@ -84,17 +84,21 @@ def main(out=None, engines=ENGINES):
                 want(f"{at}: too wide after routes", fits())
                 shot("all")
                 c.close()
-        g = b.new_context().new_page()  # the home page, its files and the way to the agents page and back
+        g = b.new_context().new_page()  # the home page, its files and the way to the Control page and back
         g.on("console", lambda m: bad.append(f"{engine} home: {m.text}") if m.type == "error" or m.type == "warning" and engine == "chromium" else None)
         g.on("requestfailed", lambda q: bad.append(f"home: failed {q.url}"))
         g.goto(base + "/", wait_until="networkidle")
         want("home: font not loaded", g.evaluate("[...document.fonts].some(f => f.status === 'loaded')"))
-        g.locator("a[href='agents/']").first.click()
-        want("home: no way to the agents page", g.url == base + "/agents/")
+        g.locator("a[href='control/']").first.click()
+        want("home: no way to the Control page", g.url == base + "/control/")
         g.locator("header a").first.click()
-        want("agents: no way back home", g.url == base + "/")
+        want("control: no way back home", g.url == base + "/")
+        for js in (True, False):  # the old address forwards, with scripts off too
+            g = b.new_context(java_script_enabled=js).new_page()
+            g.goto(base + "/agents/")
+            g.wait_for_url(base + "/control/", timeout=10000)
         g = b.new_context().new_page()  # with motion: the diagram plays by itself once in view, and stops when asked
-        g.goto(base + "/agents/")
+        g.goto(base + "/control/")
         want("motion: diagram plays before it is seen", g.locator("#story > li").count() == 0)
         g.locator(".map").scroll_into_view_if_needed()
         g.locator(".map button[aria-pressed=true]", has_text="Calendar").wait_for(timeout=15000)
@@ -103,7 +107,7 @@ def main(out=None, engines=ENGINES):
         g.wait_for_timeout(2500)
         want("motion: pause", g.locator("#story > li").count() == n and g.locator("#pause").inner_text() == "Play")
         g = b.new_context(java_script_enabled=False).new_page()
-        g.goto(base + "/agents/")
+        g.goto(base + "/control/")
         want("no JavaScript: no pointer to the text copy", g.locator(".demo a[href='llms.txt']").is_visible())
         want("no JavaScript: the frame says nothing", g.frames[1].locator("noscript p").is_visible())
         b.close()

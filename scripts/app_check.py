@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs every card of the inbox copy to its end, at three widths, light and dark, under the page's own content policy.
 
-    python3 scripts/app_check.py SITE_DIR [OUT_DIR]     SITE_DIR holds agents/app/. Needs Playwright and Chromium.
+    python3 scripts/app_check.py SITE_DIR [OUT_DIR]     SITE_DIR holds control/app/. Needs Playwright and Chromium.
 """
 import functools, http.server, sys, tempfile, threading
 from pathlib import Path
@@ -16,7 +16,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path.startswith("/portfolio/frame"):          # stands in for the main page
             w = self.path.split("=")[-1]
             body = (f"<!DOCTYPE html><html lang=en><meta name=viewport content='width=device-width'><meta http-equiv=Content-Security-Policy content=\"default-src 'none'; frame-src 'self'\"><title>f</title>"
-                    f"<h1>Outside</h1><iframe title=demo src='agents/app/' width={w} height=760></iframe>").encode()
+                    f"<h1>Outside</h1><iframe title=demo src='control/app/' width={w} height=760></iframe>").encode()
             self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(body); return
         super().do_GET()
 
@@ -38,7 +38,7 @@ class Run:
         g.on("pageerror", lambda e: bad.append(f"{s.at}: {e}"))
         g.on("request", lambda r: None if r.url.startswith(base) else bad.append(f"{s.at}: outside request {r.url}"))
         g.clock.install()
-        g.goto(base + "/agents/app/", wait_until="networkidle")
+        g.goto(base + "/control/app/", wait_until="networkidle")
         s.tick()
 
     def want(s, name, ok):
@@ -182,7 +182,7 @@ def main(site, out=None, hook=None, end=None):
                         if out: r.g.screenshot(path=f"{out}/STOP-{w}-{scheme}-{flow}.png")
                     if end: end(r.g)
                     r.close(); print(w, scheme, flow, "problems so far:", len(bad), flush=True)
-        g = b.new_context(java_script_enabled=False).new_page(); g.goto(base + "/agents/app/"); done.append("noscript"); "needs JavaScript" in g.locator("noscript").inner_text() or bad.append("noscript text")
+        g = b.new_context(java_script_enabled=False).new_page(); g.goto(base + "/control/app/"); done.append("noscript"); "needs JavaScript" in g.locator("noscript").inner_text() or bad.append("noscript text")
         if out: g.screenshot(path=f"{out}/noscript.png")
         for w in (320, 390, 1240):
             g = b.new_page(viewport={"width": max(w, 360) + 40, "height": 900}); g.on("console", lambda m: bad.append(f"frame: {m.text}") if m.type == "error" else None)
