@@ -12,6 +12,8 @@ const grids = [...activity.querySelectorAll(".grid")].map(svg => {
   return { svg, mark, shades, days: svg.dataset.days.split(",") };
 });
 const last = grids[0].days.length - 1;
+const first = Number(grids[0].svg.dataset.first);
+const weeks = grids[0].svg.viewBox.baseVal.width / 10;
 const end = Date.parse(note.dataset.end);
 let kept = null;
 let shown = null;
@@ -37,9 +39,10 @@ function show(i) {
 
 function at(svg, event) {
   const area = svg.getBoundingClientRect();
-  const week = Math.min(52, Math.max(0, Math.floor((event.clientX - area.left) / area.width * 52.8)));
+  const week = Math.min(Math.floor(weeks), Math.max(0, Math.floor((event.clientX - area.left) / area.width * weeks)));
   const day = Math.min(6, Math.max(0, Math.floor((event.clientY - area.top) / area.height * 6.8)));
-  return week * 7 + day <= last ? week * 7 + day : null;
+  const i = week * 7 + day;
+  return i >= first && i <= last ? i : null;
 }
 
 const steps = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 };
@@ -53,7 +56,7 @@ for (const { svg } of grids) {
   });
   svg.addEventListener("keydown", event => {
     if (event.key === "Escape") kept = null;
-    else if (event.key in steps) kept = kept === null ? last : Math.min(last, Math.max(0, kept + steps[event.key]));
+    else if (event.key in steps) kept = kept === null ? last : Math.min(last, Math.max(first, kept + steps[event.key]));
     else return;
     event.preventDefault();
     show(kept);

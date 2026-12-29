@@ -65,8 +65,8 @@ strong { font-weight: 600; }
 .next { margin-top: .75rem; }
 
 /* Activity grids: one square per day, a column per week. */
-.activity { display: grid; gap: 1.5rem; margin-top: 2rem; color: var(--soft); font-size: 1rem; }
-.activity strong { color: var(--ink); }
+.activity { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1.5rem; color: var(--soft); font-size: 1rem; }
+.activity strong { display: block; color: var(--ink); font-size: 1.5rem; line-height: 1.2; }
 .activity svg { display: block; width: 100%; }
 .activity .months { height: 1.2rem; margin-top: .3rem; overflow: visible; fill: var(--soft); font-size: .75rem; }
 @media (max-width: 30rem) { .months .alt { display: none; } }
@@ -85,10 +85,10 @@ strong { font-weight: 600; }
 .grid[data-days] { overflow: visible; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .grid[data-days] * { pointer-events: none; } /* else a tap on a phone moves to the nearest shape */
 .grid:focus { outline: none; }
-.grid:focus-visible { outline: 1px solid var(--soft); outline-offset: 6px; }
+.grid:focus-visible { outline: 1px solid var(--soft); outline-offset: 2px; }
 .mark { opacity: 0; stroke: var(--page); stroke-width: 1.5; transform: scale(.6); transform-box: fill-box; transform-origin: center; }
 .picked .mark { opacity: 1; transform: none; transition: transform .12s ease-out; }
-.note { display: grid; }
+.note { display: grid; grid-column: 1 / -1; }
 .note p { grid-area: 1 / 1; } /* both lines share one place, so nothing moves */
 .picked .note p:first-child, .activity:not(.picked) .day { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .picked .mark { transition: none; } }
@@ -101,7 +101,7 @@ strong { font-weight: 600; }
   :root { color-scheme: light; --page: #fff; --ink: #000; --soft: #444; --link: #000; }
   body { padding: 0; font-size: 9pt; line-height: 1.31; }
   .wrap { max-width: none; }
-  .activity, .agents, .foot { display: none; }
+  .screen, .agents, .foot { display: none; }
   h1 { font-size: 17pt; }
   h2 { margin-bottom: 4pt; padding-bottom: 1pt; border-bottom: .5pt solid #999; font-size: 10pt; }
   h3 { font-size: 9pt; }

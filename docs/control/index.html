@@ -138,7 +138,7 @@
         <div class="box" id="m-cards"><b>Cards</b><span>The question, the command, a review</span></div>
       </div>
       <div class="host" id="h-mac">
-        <h3>Mac at home <span>always on</span></h3>
+        <h3>At home <span>always on</span></h3>
         <div class="box" id="m-triage"><b>Triage</b><span>Picks one agent</span><em>Frontier model</em></div>
         <div class="box" id="m-local"><b>Local assistant</b><span>Chat, voice, joins alerts</span><em>Open-weight model</em></div>
         <div class="box" id="m-specialists"><b>Specialists</b><span>Mail, storage, home, papers</span><em>Frontier model</em></div>
@@ -170,8 +170,8 @@
         <ol>
           <li data-at="alerts"><b>Alerts</b><small>Events</small><span>A disk is almost full.</span></li>
           <li data-at="api"><b>Event API</b><small>Control</small><span>Takes the alert in.</span></li>
-          <li data-at="local"><b>Local assistant</b><small>Mac at home</small><span>Joins ten alerts into one notice.</span></li>
-          <li data-at="specialists"><b>Specialists</b><small>Mac at home</small><span>The Storage agent finds old backup copies to delete.</span></li>
+          <li data-at="local"><b>Local assistant</b><small>At home</small><span>Joins ten alerts into one notice.</span></li>
+          <li data-at="specialists"><b>Specialists</b><small>At home</small><span>The Storage agent finds old backup copies to delete.</span></li>
           <li data-at="policies"><b>Policies</b><small>Control</small><span>Deleting always needs my yes.</span></li>
           <li data-at="cards"><b>Cards</b><small>Control</small><span>A script card, with a safety review by another agent.</span></li>
           <li data-at="me"><b>Me</b><small>Phone</small><span>I read the command and tap Run.</span></li>
@@ -185,8 +185,8 @@
         <ol>
           <li data-at="email"><b>Email</b><small>Events</small><span>A plumber asks if Thursday suits.</span></li>
           <li data-at="api"><b>Event API</b><small>Control</small><span>Takes the mail in.</span></li>
-          <li data-at="triage"><b>Triage</b><small>Mac at home</small><span>Picks the Mail agent.</span></li>
-          <li data-at="specialists"><b>Specialists</b><small>Mac at home</small><span>The Mail agent reads it and drafts a reply.</span></li>
+          <li data-at="triage"><b>Triage</b><small>At home</small><span>Picks the Mail agent.</span></li>
+          <li data-at="specialists"><b>Specialists</b><small>At home</small><span>The Mail agent reads it and drafts a reply.</span></li>
           <li data-at="policies"><b>Policies</b><small>Control</small><span>Sending mail always needs my yes.</span></li>
           <li data-at="cards"><b>Cards</b><small>Control</small><span>The mail and the draft arrive as one card.</span></li>
           <li data-at="me"><b>Me</b><small>Phone</small><span>I change a line and tap Send.</span></li>
@@ -199,8 +199,8 @@
         <ol>
           <li data-at="me"><b>Me</b><small>Phone</small><span>I type one sentence on my phone.</span></li>
           <li data-at="api"><b>Event API</b><small>Control</small><span>Takes the idea in.</span></li>
-          <li data-at="triage"><b>Triage</b><small>Mac at home</small><span>Picks the agent that owns the app.</span></li>
-          <li data-at="specialists"><b>Specialists</b><small>Mac at home</small><span>That agent writes a proposal, with pictures of the new screen.</span></li>
+          <li data-at="triage"><b>Triage</b><small>At home</small><span>Picks the agent that owns the app.</span></li>
+          <li data-at="specialists"><b>Specialists</b><small>At home</small><span>That agent writes a proposal, with pictures of the new screen.</span></li>
           <li data-at="cards"><b>Cards</b><small>Control</small><span>The proposal waits for my yes.</span></li>
           <li data-at="builders"><b>Builders</b><small>Cloud</small><span>A cloud session builds it on its own branch.</span></li>
           <li data-at="code"><b>Code</b><small>Work</small><span>The tests run. A red test goes back to the builder.</span></li>
@@ -213,7 +213,7 @@
         <h3>I ask by voice</h3>
         <ol>
           <li data-at="me"><b>Me</b><small>Phone</small><span>“Is the garage door shut?”</span></li>
-          <li data-at="local"><b>Local assistant</b><small>Mac at home</small><span>The model on the Mac understands the question.</span></li>
+          <li data-at="local"><b>Local assistant</b><small>At home</small><span>The model on the Mac understands the question.</span></li>
           <li data-at="home"><b>Home</b><small>Work</small><span>Reads the door sensor.</span></li>
           <li data-at="me"><b>Me</b><small>Phone</small><span>I hear the answer. Reading needs no card.</span></li>
         </ol>
@@ -223,8 +223,8 @@
         <ol>
           <li data-at="timers"><b>Timers</b><small>Events</small><span>The hour is up. Nobody has to ask.</span></li>
           <li data-at="schedule"><b>Schedule</b><small>Control</small><span>Starts the check.</span></li>
-          <li data-at="triage"><b>Triage</b><small>Mac at home</small><span>Looks for requests that were left waiting.</span></li>
-          <li data-at="specialists"><b>Specialists</b><small>Mac at home</small><span>The agent that holds one is told to finish it.</span></li>
+          <li data-at="triage"><b>Triage</b><small>At home</small><span>Looks for requests that were left waiting.</span></li>
+          <li data-at="specialists"><b>Specialists</b><small>At home</small><span>The agent that holds one is told to finish it.</span></li>
           <li data-at="cards"><b>Cards</b><small>Control</small><span>The card gets its result, or a question for me.</span></li>
           <li data-at="mongo"><b>MongoDB</b><small>Memory</small><span>The next check starts from here.</span></li>
         </ol>
@@ -237,7 +237,7 @@
       <p class="caption" id="caption" hidden><b>1</b> <span></span></p>
       <p class="after"><strong>Memory outlives the model.</strong> A session forgets when it ends. The next one reads the history and carries on, also when another model runs it. The model is a setting per session.</p>
       <!-- totals: written by scripts/activity.py -->
-      <p class="totals">951 million AI tokens and 3,313 GitHub contributions, to 28 December.</p>
+      <p class="totals">842 million AI tokens and 2,541 GitHub contributions, 23 September to 27 December.</p>
     </div>
   </section>
 
@@ -285,6 +285,21 @@
       <h3>Artefacts</h3>
       <p>Agents publish reports, plans and small tools as pages. I open them, comment on them, and share the ones I choose.</p>
       <picture><source media="(prefers-color-scheme: dark)" srcset="img/artefacts-dark.webp"><img src="img/artefacts-light.webp" width="1920" height="1290" loading="lazy" alt="Control’s Artefacts page: four pages made by an agent, and one of them open, a chart of the power used each month."></picture>
+    </section>
+
+    <section class="row" aria-labelledby="next">
+      <h2 id="next">The homelab behind it</h2>
+      <p><a href="../homelab/">My homelab, topic by topic</a>: the servers, the backups, and the problems I solved.</p>
+    </section>
+
+    <section class="row" aria-labelledby="touch">
+      <h2 id="touch">Get in touch</h2>
+      <p>I am open to work in Singapore.</p>
+      <ul class="links">
+        <li><a class="mail" href="mailto:hello@clarencecastillo.me">hello@clarencecastillo.me</a></li>
+        <li><a href="https://sg.linkedin.com/in/clarencefgcastillo">LinkedIn</a></li>
+        <li><a href="https://github.com/clarencecastillo">GitHub</a></li>
+      </ul>
     </section>
 
     <section class="row" aria-labelledby="text">

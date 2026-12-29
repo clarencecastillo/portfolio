@@ -44,7 +44,7 @@ A rule in a text file is easy to forget. As a policy in Control it has an owner,
 - Policies: Go ahead, ask first, or never.
 - Cards: The question, the command, a review.
 
-### Mac at home, always on
+### At home, always on
 
 - Triage: Picks one agent. Frontier model.
 - Local assistant: Chat, voice, joins alerts. Open-weight model.
@@ -79,7 +79,7 @@ A rule in a text file is easy to forget. As a policy in Control it has an owner,
 
 Memory outlives the model. A session forgets when it ends. The next one reads the history and carries on, also when another model runs it. The model is a setting per session.
 
-- Activity: 3,313 GitHub contributions in the last year, and 951 million AI tokens since 23 September 2026, much of it by AI agents (to 28 December 2026)
+- Activity: 2,541 GitHub contributions and 842 million AI tokens from 23 September 2026 to 27 December 2026, much of it by AI agents
 
 ## Integrations
 
