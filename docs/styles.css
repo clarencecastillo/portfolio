@@ -99,7 +99,7 @@ strong { font-weight: 600; }
 @page { margin: 10mm 13mm; }
 @media print {
   :root { color-scheme: light; --page: #fff; --ink: #000; --soft: #444; --link: #000; }
-  body { padding: 0; font-size: 9pt; line-height: 1.35; }
+  body { padding: 0; font-size: 9pt; line-height: 1.31; }
   .wrap { max-width: none; }
   .activity, .agents, .foot { display: none; }
   h1 { font-size: 17pt; }
@@ -111,7 +111,7 @@ strong { font-weight: 600; }
   .links a[href*="linkedin.com"]::after { content: ": linkedin.com/in/clarencefgcastillo"; }
   .links a[href*="github.com"]::after { content: ": github.com/clarencecastillo"; }
   .open { margin-top: 2pt; }
-  .row { margin-top: 7.5pt; }
+  .row { margin-top: 7pt; }
   .bio > * + * { margin-top: 4pt; }
   .work { gap: 3.5pt; }
   .jobs { gap: 7pt; }

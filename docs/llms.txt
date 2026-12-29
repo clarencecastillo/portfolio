@@ -3,6 +3,7 @@
 > Senior software engineer in Singapore, specialising in site reliability engineering (SRE) for big data systems. Builds tools and AI workflows that solve problems for good. Runs a homelab where AI agents do much of the day-to-day work, and builds the tools that keep a person in charge of them.
 
 - Current role: Senior Software Engineer, SRE Big Data, at TikTok, since October 2021
+- Day to day: looks after Apache Flink, Elasticsearch and MongoDB, with risk management, host maintenance, capacity management and an on-call rotation
 - Availability: open to work in Singapore; no visa sponsorship or relocation needed
 - Activity: 3,313 GitHub contributions in the last year, and 951 million AI tokens since 23 September 2026, much of it by AI agents (to 28 December 2026)
 - Results: 40% fewer monthly on-call cases and 80% less manual terminal work at TikTok

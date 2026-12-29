@@ -36,7 +36,7 @@ def main(out=None):
         b = p.chromium.launch()
         for name, (w, h) in PAPERS.items():
             for scheme in ("light", "dark"):
-                g = b.new_context(color_scheme=scheme, device_scale_factor=2,
+                g = b.new_context(color_scheme=scheme, bypass_csp=bool(out), device_scale_factor=2,
                                   viewport={"width": px(w - 2 * MARGIN[1]), "height": 900}).new_page()
                 g.goto(url, wait_until="networkidle")
                 pdf = g.pdf(format=name)
