@@ -1131,3 +1131,10 @@ header .again { margin-left: auto; min-height: 28px; padding: 0 10px; display: i
 :root { --ic-empty: url("empty.svg") }
 :root { --ic-warn: url("warn.svg") }
 .noscript { padding: 16px; max-width: 60ch }
+
+/* the line above the demo when it is open on its own */
+.whose { box-sizing: border-box; height: 36px; margin: 0; padding: 0 var(--gutter); overflow: hidden; background: var(--surface-2); color: var(--fg-2); font-size: var(--fs-sm); line-height: 36px; white-space: nowrap; }
+.whose[hidden] { display: none; }
+.whose a { color: var(--accent); }
+body:has(> .whose:not([hidden])) main { --main-top: 76px; }
+@media (max-width: 767.98px) { body:has(> .whose:not([hidden])) main { --main-top: 84px; } }

@@ -209,3 +209,18 @@ ol { padding: 0; list-style: none; }
 .built p + p { margin-top: .5rem; }
 .built img { display: block; width: 100%; height: auto; margin-top: 1rem; border: 1px solid var(--line-2); border-radius: 4px; }
 @media (min-width: 62rem) { .built picture { display: block; width: 60rem; margin-left: calc(50% - 30rem); } }
+
+/* phones: a readable part of each picture, which opens the whole one */
+.close { display: none; font-size: 1rem; }
+@media (max-width: 40rem) {
+  .built picture, .close.dark { display: none; }
+  .close.light { display: block; }
+  .close img { margin-bottom: .25rem; }
+}
+@media (max-width: 40rem) and (prefers-color-scheme: dark) {
+  .close.light { display: none; }
+  .close.dark { display: block; }
+}
+
+.skip { position: absolute; opacity: 0; pointer-events: none; }
+.skip:focus { position: static; display: block; width: max-content; margin: 0 auto .75rem; opacity: 1; pointer-events: auto; }

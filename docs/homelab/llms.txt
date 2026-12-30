@@ -2,6 +2,13 @@
 
 By Clarence Castillo, December 2026. Four servers and a NAS at home. They run my files, my films, my home and a team of AI agents.
 
+## If you have one minute
+
+- Backups I have tested: a server came back in 49 seconds.
+- Charts without holes: 14 gaps a day, traced to one lock, then none.
+- Deploys that wait for me: a push changes nothing until I say so.
+- Agents with rules: they do the daily work, and ask before they change anything.
+
 ## What is on the shelf
 
 Each machine has one kind of job. Server B is small and never sleeps, so most of what the others need lives there: the databases, the home DNS, the proxy, the monitoring and Home Assistant. Proxmox splits it into several small servers, so I can restart one without touching the rest.

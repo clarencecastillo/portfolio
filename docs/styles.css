@@ -97,11 +97,16 @@ strong { font-weight: 600; }
 
 /* Printed or saved as PDF, the page is a one-page resume on A4 or Letter. */
 @page { margin: 10mm 13mm; }
+.shot { display: block; margin-top: .75rem; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid #c9c8c2; border-radius: 4px; }
+@media (prefers-color-scheme: dark) { .shot img { border-color: #4a4944; } }
+.work .go { margin-top: .5rem; font-weight: 600; }
+
 @media print {
   :root { color-scheme: light; --page: #fff; --ink: #000; --soft: #444; --link: #000; }
   body { padding: 0; font-size: 9pt; line-height: 1.31; }
   .wrap { max-width: none; }
-  .screen, .agents, .foot { display: none; }
+  .screen, .agents, .foot, .shot, .work .go { display: none; }
   h1 { font-size: 17pt; }
   h2 { margin-bottom: 4pt; padding-bottom: 1pt; border-bottom: .5pt solid #999; font-size: 10pt; }
   h3 { font-size: 9pt; }

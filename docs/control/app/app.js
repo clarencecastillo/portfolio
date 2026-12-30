@@ -7,6 +7,8 @@ const ic = (n, sm) => `<svg class="ic ic-${n}${sm ? " " + sm : ""}" aria-hidden=
 const narrow = matchMedia("(max-width: 767.98px)");
 const UNDO = 6;            // seconds an answer waits before it is sent (30 in the app)
 
+$(".whose").hidden = window.top !== window; // only when the demo is open on its own
+
 /* ---------- the made-up story ---------- */
 const PRE = "14 copies are older than 30 days (6.1 GB)\n30 newer copies stay\nnothing deleted: this was a trial";
 const RUN = "deleted 14 copies (6.1 GB)\nkept 30 copies\ndisk: 91% full -> 78% full";

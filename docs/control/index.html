@@ -7,6 +7,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI agents run my homelab, by Clarence Castillo</title>
 <meta name="description" content="Try Control, the web app where Clarence Castillo's AI agents ask for decisions. A demo with made-up requests, and how the homelab behind it works.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clarencecastillo.me/control/">
+<meta property="og:title" content="AI agents run my homelab, by Clarence Castillo">
+<meta property="og:description" content="Try Control, the web app where Clarence Castillo's AI agents ask for decisions. A demo with made-up requests, and how the homelab behind it works.">
+<meta property="og:image" content="https://clarencecastillo.me/img/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Clarence Castillo, senior software engineer, beside a list of questions from AI agents.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
@@ -30,6 +39,7 @@
 
 <main>
   <section class="demo" aria-label="Try Control">
+    <a class="skip" href="#flow">Skip the demo</a>
     <iframe src="app/" title="A demo of Control with made-up data"></iframe>
     <p class="wrap">A copy of Control with made-up data. Every page in its menu opens. Nothing you press leaves this page. <a href="app/">Open the demo on its own</a>, or read the <a href="llms.txt">plain-text copy</a>.</p>
   </section>
@@ -281,10 +291,14 @@
       <h3>A browser extension</h3>
       <p>I share a group of tabs, and an agent works only there. Control shows me the page as the agent sees it, with its next click outlined.</p>
       <p>Each site is set to read only, ask first, or automatic. It never fills in passwords or card numbers.</p>
-      <picture><source media="(max-width: 40rem) and (prefers-color-scheme: dark)" srcset="img/live-dark.webp" width="1149" height="710"><source media="(max-width: 40rem)" srcset="img/live-light.webp" width="1149" height="710"><source media="(prefers-color-scheme: dark)" srcset="img/browser-dark.webp"><img src="img/browser-light.webp" width="1740" height="1122" loading="lazy" alt="Control’s browser window. A library page as the agent sees it, with the button Renew all three outlined, beside the list of sites and what an agent may do on each."></picture>
+      <picture><source media="(prefers-color-scheme: dark)" srcset="img/browser-dark.webp"><img src="img/browser-light.webp" width="1740" height="1122" loading="lazy" alt="Control’s browser window. A library page as the agent sees it, with the button Renew all three outlined, beside the list of sites and what an agent may do on each."></picture>
+      <a class="close light" href="img/live-light.webp"><img src="img/live-close-light.webp" width="640" height="600" loading="lazy" alt="A close-up of Control’s browser: a library page with the button Renew all three outlined.">Tap for the full picture.</a>
+      <a class="close dark" href="img/live-dark.webp"><img src="img/live-close-dark.webp" width="640" height="600" loading="lazy" alt="A close-up of Control’s browser: a library page with the button Renew all three outlined.">Tap for the full picture.</a>
       <h3>Artefacts</h3>
       <p>Agents publish reports, plans and small tools as pages. I open them, comment on them, and share the ones I choose.</p>
       <picture><source media="(prefers-color-scheme: dark)" srcset="img/artefacts-dark.webp"><img src="img/artefacts-light.webp" width="1920" height="1290" loading="lazy" alt="Control’s Artefacts page: four pages made by an agent, and one of them open, a chart of the power used each month."></picture>
+      <a class="close light" href="img/artefacts-light.webp"><img src="img/artefacts-close-light.webp" width="620" height="900" loading="lazy" alt="A close-up of Control’s Artefacts page: the list of pages made by an agent.">Tap for the full picture.</a>
+      <a class="close dark" href="img/artefacts-dark.webp"><img src="img/artefacts-close-dark.webp" width="620" height="900" loading="lazy" alt="A close-up of Control’s Artefacts page: the list of pages made by an agent.">Tap for the full picture.</a>
     </section>
 
     <section class="row" aria-labelledby="next">

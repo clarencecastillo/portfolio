@@ -7,6 +7,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My homelab, by Clarence Castillo</title>
 <meta name="description" content="How Clarence Castillo's homelab works: four servers and a NAS, 10 Gb/s networking, backups, Home Assistant, local AI, and the problems solved along the way, with code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clarencecastillo.me/homelab/">
+<meta property="og:title" content="My homelab, by Clarence Castillo">
+<meta property="og:description" content="How Clarence Castillo's homelab works: four servers and a NAS, 10 Gb/s networking, backups, Home Assistant, local AI, and the problems solved along the way, with code.">
+<meta property="og:image" content="https://clarencecastillo.me/img/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Clarence Castillo, senior software engineer, beside a list of questions from AI agents.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
@@ -23,7 +32,16 @@
   <h1>My homelab</h1>
   <p class="by">By Clarence Castillo · December 2026</p>
   <p class="lead">Four servers and a NAS at home. They run my files, my films, my home and a team of AI agents.</p>
-  <nav aria-label="Sections"><ul><li><a href="#shelf">Hardware</a></li><li><a href="#networking">Networking</a></li><li><a href="#backups">Backups</a></li><li><a href="#apps">Apps</a></li><li><a href="#ingress">Ingress</a></li><li><a href="#telemetry">Telemetry</a></li><li><a href="#home">Home</a></li><li><a href="#interface">Interface</a></li><li><a href="#media">Media</a></li><li><a href="#jobs">Jobs</a></li><li><a href="#rules">Agents and rules</a></li><li><a href="#tools">Tools</a></li></ul></nav>
+  <section class="short" aria-labelledby="short">
+    <h2 id="short">If you have one minute</h2>
+    <ul>
+      <li><a href="#backups">Backups I have tested</a><span>A server came back in 49 seconds.</span></li>
+      <li><a href="#telemetry">Charts without holes</a><span>14 gaps a day, traced to one lock, then none.</span></li>
+      <li><a href="#apps">Deploys that wait for me</a><span>A push changes nothing until I say so.</span></li>
+      <li><a href="#rules">Agents with rules</a><span>They do the daily work, and ask before they change anything.</span></li>
+    </ul>
+  </section>
+  <nav id="topics" aria-label="Sections"><ul><li><a href="#shelf">Hardware</a></li><li><a href="#networking">Networking</a></li><li><a href="#backups">Backups</a></li><li><a href="#apps">Apps</a></li><li><a href="#ingress">Ingress</a></li><li><a href="#telemetry">Telemetry</a></li><li><a href="#home">Home</a></li><li><a href="#interface">Interface</a></li><li><a href="#media">Media</a></li><li><a href="#jobs">Jobs</a></li><li><a href="#rules">Agents and rules</a></li><li><a href="#tools">Tools</a></li></ul></nav>
 </header>
 
 <main>
@@ -43,6 +61,7 @@ ExecStart=/bin/sh -c 'echo 20000000 &gt; /sys/class/powercap/intel-rapl:0/constr
 [Install]
 WantedBy=multi-user.target</code></pre></figure>
 <p>Server C has a fault I never explained. It froze every time it woke from sleep. Turning off a power-saving option changed nothing, and neither did disabling the fast network card. Now it hibernates after 30 idle minutes. A network packet wakes it, and in one test it answered 43 seconds later.</p>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 
 <section aria-labelledby="networking">
@@ -60,6 +79,7 @@ WantedBy=multi-user.target</code></pre></figure>
         <i># 2.5, because a rate over time is rarely a whole number</i>
         on = drops &gt; 2.5 <b>or</b> (on <b>and</b> drops &gt; 0.5)
     <b>return</b> on</code></pre></figure>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 
 <section aria-labelledby="backups">
@@ -81,6 +101,7 @@ dump() {
     fail=1
   <b>fi</b>
 }</code></pre></figure>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 
 <section aria-labelledby="apps">
@@ -102,6 +123,7 @@ dump() {
             <b>continue</b>
         found.append(d)
     <b>return</b> found</code></pre></figure>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 
 <section aria-labelledby="ingress">
@@ -115,6 +137,7 @@ curl -sk -o /dev/null -w '%{http_code}\n' \
   --resolve "$SITE_A:443:$PROXY" \
   -H "Host: $SITE_B" "https://$SITE_A/"
 <i># 421 when B has HTTP/2 off, B's normal answer when it is on</i></code></pre></figure>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 
 <section aria-labelledby="telemetry">
@@ -136,6 +159,7 @@ curl -sk -o /dev/null -w '%{http_code}\n' \
                 gauges.clear()
                 gauges.update(new)
         time.sleep(60)</code></pre></figure>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 
 <section aria-labelledby="home">
@@ -144,6 +168,7 @@ curl -sk -o /dev/null -w '%{http_code}\n' \
 <p>It has a virtual machine to itself on Server B. The cooling shouldn’t stop because another app is being updated. My AI agents can switch things too, but only the devices I have put a label on.</p>
 <div class="problem"><h3>Problem: the sign-in page broken by invisible files</h3><dl><dt>Saw</dt><dd>I installed an add-on by hand, and the sign-in page answered with error 500.</dd><dt>Cause</dt><dd>The tool that packed the files had added hidden ones, with names that start with “._”. The add-on reads every file in its templates folder, those included.</dd><dt>Fix</dt><dd>Delete them and restart.</dd></dl></div>
 <figure class="code"><figcaption>clean-addon.sh</figcaption><pre><code>find "$COMPONENT" -name '._*' -delete</code></pre></figure>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 
 <section aria-labelledby="interface">
@@ -166,12 +191,14 @@ curl -sk -o /dev/null -w '%{http_code}\n' \
         <b>if</b> m <b>and</b> has_room(m):
             <b>return</b> m
     <b>raise</b> NotEnoughMemory(model)</code></pre></figure>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 
 <section aria-labelledby="media">
 <h2 id="media">Media: films stay, photos travel</h2>
 <p>Emby plays films and series on the TV, the phone and the laptop. Synology Photos holds every photo I keep. Both run on the NAS, next to the files they read, so a film doesn’t cross the network twice.</p>
 <p>I look after the two libraries differently. I can get a film again, but I can’t take the same photo twice. Photos leave home every day in the encrypted copy, and films never do.</p>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 
 <section aria-labelledby="jobs">
@@ -186,6 +213,7 @@ curl -sk -o /dev/null -w '%{http_code}\n' \
     <i># The latest planned time that is more than two hours ago</i>
     slot = previous_slot(job, now - timedelta(hours=2))
     <b>return</b> slot <b>is</b> <b>not</b> <b>None</b> <b>and</b> job.last_run &lt; slot</code></pre></figure>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 
 <section aria-labelledby="rules">
@@ -194,6 +222,7 @@ curl -sk -o /dev/null -w '%{http_code}\n' \
 <figure class="drawn"><ol class="steps"><li><strong>My yes</strong> <span>On a card that names the exact change</span></li><li><strong>A backup</strong> <span>Taken right before, where one is possible</span></li><li><strong>The change</strong> <span>One at a time, on one system</span></li><li><strong>A check</strong> <span>By a different route than the change</span></li></ol></figure>
 <p>The hard limits are policies in Control, which checks them before an agent acts. Jobs and the assistant at home have accounts of their own. They can read a lot and change little. Passwords live in 1Password, and the repository holds only pointers to them.</p>
 <p>Once a day a check looks for new devices on the network, failed sign-ins on Server B, urgent updates and leaked accounts.</p>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 
 <section aria-labelledby="tools">
@@ -202,6 +231,7 @@ curl -sk -o /dev/null -w '%{http_code}\n' \
 <h3>What I still rent</h3>
 <p>A few things work better outside the house.</p>
 <table><tbody><tr><td>Amazon S3</td><td>a copy that survives a fire or a theft</td></tr><tr><td>Cloudflare</td><td>a way in where a VPN is blocked</td></tr><tr><td>1Password</td><td>the passwords, reachable when the servers are down</td></tr><tr><td>Large AI models</td><td>the harder thinking behind the agents</td></tr></tbody></table>
+<p class="up"><a href="#topics">Back to topics</a></p>
 </section>
 <section>
   <h2 id="touch">Get in touch</h2>

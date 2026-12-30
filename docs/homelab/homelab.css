@@ -118,3 +118,11 @@ ol { padding: 0; list-style: none; }
   .doors li { font-size: .9375rem; }
 }
 @media print { section { break-inside: auto; } .problem, .drawn, table, tr { break-inside: avoid; } .code { border: 1px solid #999; background: none; color: #000; } .code * { color: #000 !important; } }
+
+.short { margin-top: 1.75rem; padding: 0; border: 0; }
+.short h2 { font-size: 1.125rem; }
+.short ul { display: grid; gap: .75rem 1.5rem; }
+.short a { display: block; font-weight: 600; }
+.short span { color: var(--soft); font-size: 1rem; }
+@media (min-width: 40rem) { .short ul { grid-template-columns: 1fr 1fr; } }
+.up { font-size: 1rem; }
