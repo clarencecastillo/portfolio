@@ -5,7 +5,7 @@
 - Current role: Senior Software Engineer, SRE Big Data, at TikTok, since October 2021
 - Day to day: looks after Apache Flink, Elasticsearch and MongoDB, with risk management, host maintenance, capacity management and an on-call rotation
 - Availability: open to work in Singapore; no visa sponsorship or relocation needed
-- Activity: 2,541 GitHub contributions and 842 million AI tokens from 23 September 2026 to 27 December 2026, much of it by AI agents
+- Activity: 4,119 GitHub contributions and 1,031 million AI tokens from 23 September 2026 to 29 December 2026, much of it by AI agents
 - Results: 40% fewer monthly on-call cases and 80% less manual terminal work at TikTok
 
 ## Skills
