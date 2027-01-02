@@ -79,7 +79,7 @@ A rule in a text file is easy to forget. As a policy in Control it has an owner,
 
 Memory outlives the model. A session forgets when it ends. The next one reads the history and carries on, also when another model runs it. The model is a setting per session.
 
-- Activity: 5,385 GitHub contributions and 1,159 million AI tokens from 23 September 2026 to 1 January 2027, much of it by AI agents
+- Activity: 5,762 GitHub contributions and 1,193 million AI tokens from 23 September 2026 to 2 January 2027, much of it by AI agents
 
 ## Integrations
 
